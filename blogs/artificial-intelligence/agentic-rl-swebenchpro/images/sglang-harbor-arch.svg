@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="340" viewBox="0 0 1480 340" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1480" height="340" fill="#ffffff"/>
+  <text x="740" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#111">SGLang + Harbor on one user-defined Docker bridge network (MI350x)</text>
+
+  <defs>
+    <marker id="sglang-harbor-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 z" fill="#555"/>
+    </marker>
+    <marker id="sglang-harbor-arrow-light" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 z" fill="#8a9bb8"/>
+    </marker>
+  </defs>
+
+  <!-- SGLang server -->
+  <rect x="50" y="150" width="290" height="130" rx="10" fill="#e8f0fe" stroke="#4285f4" stroke-width="2"/>
+  <text x="195" y="182" text-anchor="middle" font-size="17" font-weight="700" fill="#1a3a7a">sglang-server</text>
+  <rect x="75" y="212" width="240" height="34" rx="6" fill="#ffffff" stroke="#4285f4"/>
+  <text x="195" y="234" text-anchor="middle" font-size="14" font-weight="700" fill="#1a3a7a">sglang-server : 30000</text>
+
+  <!-- Group of trial containers -->
+  <rect x="452" y="145" width="468" height="140" rx="12" fill="#f4fbf5" stroke="#34a853" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+  <!-- Detailed trial container -->
+  <rect x="466" y="150" width="300" height="130" rx="10" fill="#e6f4ea" stroke="#34a853" stroke-width="2"/>
+  <text x="616" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="#1b5e20">harbor trial container #1</text>
+
+  <!-- Sibling trial containers -->
+  <rect x="790" y="158" width="110" height="28" rx="7" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="845" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#1b5e20">trial #2</text>
+  <rect x="790" y="194" width="110" height="28" rx="7" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="845" y="213" text-anchor="middle" font-size="12" font-weight="700" fill="#1b5e20">trial #3</text>
+  <text x="845" y="244" text-anchor="middle" font-size="16" font-weight="700" fill="#34a853">⋮</text>
+  <rect x="790" y="250" width="110" height="28" rx="7" fill="#e6f4ea" stroke="#34a853" stroke-width="1.5"/>
+  <text x="845" y="269" text-anchor="middle" font-size="12" font-weight="700" fill="#1b5e20">trial #32</text>
+
+  <!-- Harbor orchestrator -->
+  <rect x="966" y="150" width="240" height="130" rx="10" fill="#f2e9fb" stroke="#8e44ad" stroke-width="2"/>
+  <text x="1086" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="#4a1d6b">harbor container</text>
+
+  <!-- SWE-bench Pro dataset (host filesystem, outside the network) -->
+  <path d="M1270 165 L1270 255 A 85 18 0 0 0 1440 255 L 1440 165 Z" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/>
+  <ellipse cx="1355" cy="165" rx="85" ry="18" fill="#fffdf5" stroke="#f9a825" stroke-width="2"/>
+  <text x="1355" y="220" text-anchor="middle" font-size="14" font-weight="700" fill="#7a5200">SWE-bench Pro</text>
+
+  <!-- dataset -> harbor -->
+  <line x1="1268" y1="215" x2="1210" y2="215" stroke="#555" stroke-width="2" marker-end="url(#sglang-harbor-arrow)"/>
+
+  <!-- harbor -> trial containers -->
+  <line x1="962" y1="215" x2="926" y2="215" stroke="#555" stroke-width="2" marker-end="url(#sglang-harbor-arrow)"/>
+
+  <!-- request -->
+  <line x1="464" y1="205" x2="346" y2="205" stroke="#555" stroke-width="2" marker-end="url(#sglang-harbor-arrow)"/>
+  <!-- response -->
+  <line x1="346" y1="232" x2="464" y2="232" stroke="#555" stroke-width="2" marker-end="url(#sglang-harbor-arrow)"/>
+</svg>
