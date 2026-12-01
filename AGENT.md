@@ -29,15 +29,10 @@ article organization notes: <top_dir>/working/blog_matrix.xlsx
 ## Sources of truth
 
 Technical claims must come from one of:
-
-- benchmark results
-- profiler results
-- source code / PRs
 - working notes
 - published BLASST material
 - cited external sources
 - information explicitly supplied by the authors
-data lives in <top_dir>/data
 
 Do not invent benchmark numbers, hardware behavior, architectural
 explanations, or causes of performance changes.
@@ -111,41 +106,15 @@ rewrite or remove it.
 
 ## Figures
 
-Figures intended for publication belong in the article's images
+Figures intended for publication belong in the article's data
 directory.
-
-Where possible, preserve the raw data and/or script used to generate
-performance plots in the working area.
-
-Every performance figure should clearly specify:
-
-- metric
-- baseline
-- hardware
-- relevant workload configuration
-
-Do not fabricate or approximate missing data.
-Raw data: <top_dir>/data
-Figures: <top_dir>/images
-Relevant scripts: <top_dir>/scripts
 
 ---
 
 ## Working material
 
-Material under data/ working/ scripts/ is research and authoring material, not
+Material working/ is research and authoring material, not
 necessarily publication-ready.
-
-It may contain:
-
-- raw CSV files
-- profiler output
-- experiment summaries
-- notes from individual PRs
-- temporary figures
-- TODOs
-- colleague contributions
-
 Use this material as evidence for README.md but do not copy working
 notes verbatim unless instructed.
 
@@ -160,25 +129,6 @@ Preserve TODO and OWNER markers.
 
 When merging material written by different contributors, normalize
 style and terminology without changing technical meaning.
-
----
-
-## BLASST-specific terminology
-
-BLASST is a dynamic block-sparse attention technique based on
-softmax thresholding.
-
-When discussing BLASST behavior, distinguish among:
-
-- target sparsity
-- observed sparsity
-- threshold/calibration
-- skipped attention blocks
-- accuracy impact
-- kernel speedup
-- end-to-end model speedup
-
-These are not interchangeable.
 
 ---
 
