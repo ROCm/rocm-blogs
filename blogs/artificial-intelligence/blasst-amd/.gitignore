@@ -1,0 +1,4 @@
+# Authoring-only notes. Kept on disk, not in the repo.
+working/*
+# The section matrix is the one tracked file under working/.
+!working/blog_matrix.xlsx
