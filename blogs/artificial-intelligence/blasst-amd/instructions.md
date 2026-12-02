@@ -18,17 +18,16 @@ The article should explain:
 The intended audience is technical readers of ROCm Blogs, including
 GPU developers, ML systems developers, and performance engineers.
 
- 
-working (top) dir: rocm-blogs/blogs/artificial-intelligence/blasst-amd
-final article: <top_dir>/README.md 
-article organization notes: <top_dir>/working/blog_matrix.xlsx
-
+final article: README.md   
+article organization notes: working/blog_matrix.xlsx
+writing notes: working/WRITING_CONTEXT.md
 
 ---
 
 ## Sources of truth
 
 Technical claims must come from one of:
+
 - working notes
 - published BLASST material
 - cited external sources
@@ -113,10 +112,9 @@ directory.
 
 ## Working material
 
-Material working/ is research and authoring material, not
-necessarily publication-ready.
-Use this material as evidence for README.md but do not copy working
-notes verbatim unless instructed.
+Material working/ is research and authoring material, not necessarily publication-ready.
+Use this material as evidence for README.md but do not copy working notes verbatim unless instructed.
+Keep raw latency numbers out of the article as much as possible. Use relative numbers instead.
 
 ---
 
