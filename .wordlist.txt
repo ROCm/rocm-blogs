@@ -1844,6 +1844,12 @@ Primus's
 PrimusClaw
 PrimusClaw's
 primusclaw
+Anysphere
+HTTPS
+OpenJS
+npm
+serverless
+tmux
 ADK
 AES
 AgentCore
