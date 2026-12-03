@@ -2,7 +2,7 @@
 
 blogpost: true
 blog_title: "Sparsity Is Not Speedup: Porting BLASST Block-Sparse Attention to AMD Instinct MI350X and MI355X"
-date: TODO
+date: 3 December 2026
 author: Sonali Singh, TODO
 thumbnail: 'TODO.png'
 tags: AI/ML, GenAI, LLM, Performance, Optimization
@@ -41,10 +41,13 @@ Long-context inference is increasingly dominated by attention. For a sequence of
 
 In this blog, we describe our experience bringing BLASST **prefill** to AMD Instinct GPUs on ROCm.
 The algorithm itself ported with few changes. Turning skipped blocks into wall-clock speedup did not. A straightforward port of the skip rule left a large part of the expected speedup unrealized, and in some configurations was slower than the dense kernel. Diagnosing why exposed dependencies between the sparse-attention algorithm, the compiler, the kernel's data layout, and the way work is scheduled across the chiplets of the GPU.
-This post provides an overview of how we systematically analyzed and solved each of these challenges to unlock considerable speedups for attention prefill in both Triton (cite) and Gluon (cite).
+This post provides an overview of how we systematically analyzed and solved each of these challenges to unlock considerable speedups for attention prefill in both Triton [[7](#references)] and Gluon [[8](#references)].
 
-On the Triton path, evaluated on the 13 tasks of the RULER benchmark [[9](#references)] at a 32K context across all layers of Qwen3-8B, Qwen3-32B and Llama-3.1-8B, the final kernels reach **45.0%-50.9% tile elision** and a **1.24x-1.26x attention-kernel speedup** over their dense baselines on MI355X, with no detectable change in RULER accuracy. The [results](#performance-results) section provides more details.
-> **TODO**: update headline results with gluon/MI350x numbers.
+On the Triton path, evaluated on the 13 tasks of the RULER benchmark [[9](#references)] at a 32K context across all layers of Qwen3-8B, Qwen3-32B and Llama-3.1-8B, the final kernels reach **45.0%-50.9% tile elision** and a **1.24x-1.26x attention-kernel speedup** over their dense baselines on MI355X, with no detectable change in RULER accuracy.
+
+On the Gluon path, evaluated on the same benchmark and context length across all layers of Qwen3-8B, the final kernel reaches **55.2% tile elision** and a **1.30x attention-kernel speedup** over its dense baseline on MI350X, again with no detectable change in RULER accuracy.
+
+The [results](#performance-results) section provides more details.
 
 The rest of this article walks through the two implementations of blocked attention sparsity on AMD Instinct MI350x and MI355x, the encountered challenges and the associated fixes, as well as the measured outcome for attention prefill.
 
@@ -97,7 +100,7 @@ $$
 
 This threshold value is calibrated by sweeping candidate thresholds over a calibration set, recording the observed sparsity $s$ for each, and fitting the equation $\lambda \cdot L = \alpha \, e^{\beta s}$,
 so that at inference time the threshold for a target sparsity $S$ is $\lambda = \alpha e^{\beta S} / L$ [[1](#references)]. The fitted parameters depend on the model, the sequence length and, in our experience, also on the kernel's tile geometry.
-> **TODO** add support for the tile geometry claim later
+Tile geometry enters because the skip decision is made per tile and a tile is skipped only when every row in it agrees, so a coarser tile needs a larger threshold to reach the same elision. This is why the calibration tool described later takes the consuming kernel's tile dimensions as required inputs rather than defaulting them.
 
 <!--
 Our measurements support the last point in two ways. First, the Qwen3-8B threshold $\lambda = 0.02878$ used throughout this post comes from an offline calibration that counts per-head blocks of 64 query positions by 64 keys, fitted at a 50% target ($\alpha = 7.4142$, $\beta = 9.6915$). Fed to a kernel whose 128-row tile spans four query heads, the same $\lambda$ delivers 45.0% tile elision rather than 50%. Second, the packing factor follows the GQA ratio, and the calibrated threshold moves with it: Qwen3-32B packs eight heads into a tile instead of four, and its calibrated $\lambda = 0.0667$ is 2.3x that of Qwen3-8B at a similar elision target. Our practical conclusion is that a threshold is only meaningful for the kernel geometry it was calibrated against; the Qwen3-32B and Llama-3.1-8B thresholds in this post were found by sweeping $\lambda$ against the target kernel's own skip counter. -->
@@ -127,9 +130,33 @@ We implemented blocked attention sparsity twice: in TokenSpeed, as a Gluon kerne
 
 ### Gluon attention kernel
 
-> **OWNER:** TODO, colleague who ran the MI350X experiments. Do not rewrite this subsection.
->
-> **TODO:** Describe the Gluon prefill implementation, what Gluon's explicit layout control allowed, and how the skip test is coordinated across the workgroup. Name the GPU.
+> **OWNER:** Hiroaki Yoshida (MI350X experiments). Do not rewrite this subsection.
+
+BLASST lives in `mha/prefill.py`, under `tokenspeed_kernel_amd/ops/gfx950/attention/`. This is the Gluon MHA prefill kernel TokenSpeed [[13](#references)] selects on gfx950, and every Gluon-path measurement in this post is on MI350X. Its entry point gains one argument:
+
+```python
+gluon_mha_prefill_gfx950(..., skip_softmax_threshold=0.0)
+```
+
+where `skip_softmax_threshold` is the calibrated $\lambda$. At its default of 0.0 the kernel is exact dense attention, bit-identical to the kernel before this work. Dispatch is gated on a `support_skip_softmax` kernel trait, so a nonzero threshold on a kernel that does not implement it raises rather than quietly running dense.
+
+The decision sits in `AttentionProgram.softmax`, between the block-local row maximum and the exponentiation:
+
+```python
+row_max  = gl.max(qk, axis=1)                            # over keys: stays within a warp
+m_new    = gl.maximum(m_i, row_max)
+skip     = (row_max - m_i) * SM_SCALE < log2_threshold   # m_i excludes this block
+skip    |= offs_m >= seq_len                             # padding rows vote to skip
+all_skip = gl.sum(skip.to(gl.int32), axis=0) == BLOCK_M  # over query rows: crosses warps
+if all_skip:
+    m_new = m_i                                          # leave the running max alone
+```
+
+`all_skip` is then both used in place, to guard the exponentials and the running-sum update, and returned to the caller, which is where the $\tilde{P}_{ij} V_j$ matrix multiply is guarded. Those two sites are what a skipped block saves, together with the value load described below. $Q_i K_j^\top$ is never skipped, because the decision reads its row maximum, so roughly half of each iteration's matrix-multiply work is unavailable to save whatever the elision rate.
+
+The skip rule is defined per query row, but this kernel votes over all 128 rows of a tile and skips only on unanimity. The two reductions above fall on different axes, and the layout puts the warps along the query dimension, so the row maximum stays inside a warp while the vote has to cross all four of them through LDS on every K/V block. A tile here is 128 query positions of a *single* query head, so a GQA group never has to agree with itself before a tile can be dropped.
+
+That is the whole of the straightforward port. On real model activations it **elided more than half of all K/V blocks** and still **ran slower than dense attention**.
 
 ### AITER Triton attention kernels
 
@@ -202,9 +229,15 @@ The following observations were made:
   measured, and still only reaches 0.934x. On a kernel that converted elision to speedup at
   anything like the rate the ceiling analysis allows, that layer should have been the easy win.
 
-> **TODO (Gluon):** report prefill kernel speedup versus observed tile elision for the Gluon path
-> before any optimization, on random and real inputs, with GPU, model shape, sequence length,
-> threshold and observed elision named. Owner: colleague who ran the MI350X experiments.
+#### Gluon path
+
+Qwen3-8B over all 13 RULER tasks at a 32768-token context and `skip_softmax_threshold = 0.03` on MI350X, per-layer attention time against dense in the same run, as the mean of the per-layer speedups:
+
+| | mean tile elision | speedup |
+| --- | --- | --- |
+| skipping | 54.7% | 0.980x |
+
+Every one of the 13 tasks was at or below the dense baseline. More than half of all K/V blocks were genuinely being skipped: the skipping worked, it just did not turn into time.
 
 ## Profiling and diagnosis: why skipping did not become speedup
 
@@ -263,6 +296,25 @@ Simulating the measured per-workgroup costs, grid order gives a makespan of 1.09
 on average and 1.239x in the worst case; issuing longest-job-first gives 1.001x.
 > **TODO** double check last sentence
 
+### Gluon path: inter-head workload imbalance
+
+The Gluon kernel reaches the same problem by a different route. It is persistent: a fixed pool of workgroups each loop over many work items, rather than drawing one and exiting. What it did at launch was pin every workgroup to a single query head, and a workgroup only ever advanced within that head.
+
+Elision is not distributed evenly across attention heads. Over all 13 RULER tasks the **average head elides 54.7% of its blocks, while the least-sparse head in the same layer elides only 5.6%**. Every task has a worst head below 16%, and in five of the thirteen it is around 1% or less. The spread is within a layer, not merely between layers: on `niah_single_1`, layer 30 averages 86.9% elision and **still contains a head that skips nothing at all**.
+
+![Per-head tile elision on the Gluon path: per-layer spread for niah_single_1, and average against least-sparse head for all 13 RULER tasks](figures/gluon/head-imbalance.png)
+
+That distribution only costs time because of the work assignment. The kernel gave one head to one workgroup, at launch, permanently:
+
+```text
+worker 1   ############........
+worker 2   ##..................   <- sparse head, finished, now idle
+worker 3   ####################   <- dense head, everyone waits for it
+                                ^ the layer finishes here
+```
+
+A layer cannot finish before its least-sparse head finishes, so the elision that converts into time is closer to the worst head's rate than to the average.
+
 ### Triton compiler limitation: chain-dot detection fails
 
 The second cause showed up as register pressure: the BLASST kernel spills heavily where the dense
@@ -285,19 +337,68 @@ directly: `[4,1],[2,2],[2,2]` becomes `[4,1],[4,1],[4,1]`.
 
 ## Optimizations: Gluon path
 
-> **OWNER:** TODO, colleague who ran the MI350X experiments. Do not rewrite this section.
->
-> **Evidence:** `figures/gluon/`, Gluon PR.
+> **OWNER:** Hiroaki Yoshida (MI350X experiments). Do not rewrite this section.
 
-Prefill only. Name the GPU on every measurement.
+Three optimizations took the kernel from slower than dense to 1.283x, and they are given here in the order we made them. The first two only pay off together, and the third claims work the port had been doing on every block, skipped or not. All figures are Qwen3-8B over all 13 RULER tasks at a 32768-token context and `skip_softmax_threshold = 0.03` on MI350X, against the dense kernel measured in the same run.
 
-### Fixing chiplet imbalance with atomic tickets and a persistent kernel
+### Wasted value traffic on skipped blocks
 
-> **TODO:** Describe the Gluon scheduling fix. If this path keeps a persistent kernel while the Triton path does not, explain what differs between the two kernels that leads to different choices.
+This is the one place the kernel goes beyond the paper [[1](#references)], which keeps value blocks loaded from HBM in its own prefill kernel. If a block is going to be skipped, its $V_j$ never gets used, so the load can be withheld until the decision is made.
 
-### Other optimizations
+The explicit asynchronous copies make the cost of doing so visible. Normally K and V are issued together, so the wait for K to arrive also covers V's flight. Deferring V puts its load after the decision instead, where nothing else covers it. A wave-level trace of the kernel showed little real overlap being given up, which is what made the trade worth trying. The two causal boundary tiles keep V co-issued regardless, on the assumption that a diagonal tile is rarely skipped unanimously.
 
-> **TODO:** List and describe any other Gluon-specific optimizations, or remove this subsection.
+On its own, against the original work assignment, this **made the kernel slower**, from 0.980x to 0.942x. We read that against the previous section. Deferring the load pays off on blocks that are skipped and costs on blocks that are not, so the gain should land on the sparse heads and the cost on the dense one. With a head pinned to each workgroup, the sparse heads were already finishing early and waiting, so their gain changed nothing, while the dense head paid the cost on nearly every block and set the pace for the whole layer.
+
+### Fixing inter-head imbalance with a shared atomic work counter
+
+Replacing the fixed head assignment with a single shared counter removes the idle time directly. All work items go into one numbered pile, and each workgroup repeatedly takes the next number, does that item, and comes back:
+
+```text
+shared counter:  [ 0 1 2 3 4 5 6 7 8 9 ... ]
+                    ^ workgroups take from here, one at a time
+
+worker 1   ####..####..####..##
+worker 2   ##..##..####..######
+worker 3   ######..##..####..##
+                                ^ everyone finishes together
+```
+
+An intermediate design is worth reporting, because it shows how much of the gain is simply load balance. Rotating which head each workgroup owns, so that no workgroup draws all of its work from one head, is a static scheme that needs no atomics:
+
+| work assignment | speedup |
+| --- | --- |
+| one head pinned per workgroup | 0.942x |
+| static rotation across heads | 1.052x |
+| shared atomic counter | 1.133x |
+
+Static rotation already crosses from a net loss to a net gain, which is consistent with the diagnosis. The counter then takes the rest, because the distribution of elision across heads is data-dependent and a fixed rotation cannot anticipate it. The counter changes only which workgroup runs which tile, so output is bit-identical with it disabled, and it costs about 2% when skipping is off, which is why it is enabled only at a nonzero threshold.
+
+Ordering the tickets matters as much as sharing them: query blocks are issued in descending order, since causal masking makes later blocks more expensive and whichever is issued last sets the total time. Query heads are interleaved in groups the size of the GQA ratio. That is what a sweep of the group size picked out on this model's 32-query-head, 8-KV-head shape, where the ratio and the best group size happen to coincide at 4; the heads in such a group share a KV head, so interleaving inside it costs no extra cache footprint. We have not separated the two on a shape where they differ.
+
+With work balanced, the deferred value load changes sign and becomes a gain, which fits the same reading: a fully skipped block only stops costing time once no other work is waiting behind it.
+
+### The softmax arithmetic left on skipped blocks
+
+With scheduling fixed, a gap in the port itself came to light. On a skipped block it was taking only two of the paper's three savings: it dropped the $\tilde{P}_{ij} V_j$ matrix multiply and, with the change above, the value load, but it still ran the exponentials, the row sum, and the accumulator rescale for every block, skipped or not.
+
+Two attempts failed before one worked. Reading the kernel did not show it: the vote is consulted in the softmax routine and again by the caller that guards the matrix multiply, so nothing looks unguarded until you ask which lines in between are covered. Disassembly did not either, because the generated control flow is dense enough that almost every instruction sits under some forward branch; the same check scored near 100% on a build compiled with no skip guard at all. What settled it was counting the instructions the GPU actually issued and checking whether each count falls as elision rises. The table below is that measurement after the fix, taken with `rocprofv3` on MI350X at an 8192-token context, 8 query heads and 2 KV heads, restricted to the prefill kernel and normalised against the dense build.
+
+| tiles elided | `exp2` issued | MFMA issued |
+| --- | --- | --- |
+| 0% | 100% | 100% |
+| 50% | 50.0% | 75.0% |
+| 86% | 13.6% | 56.8% |
+
+After the fix the exponential count tracks elision almost exactly, which is what the gap had been hiding. The matrix-multiply count falls only half as fast because $Q_i K_j^\top$ runs on every block regardless.
+
+| | speedup |
+| --- | --- |
+| after load balancing | 1.133x |
+| after eliding the softmax update | **1.283x** |
+
+![Attention-kernel speedup after each Gluon-path change, against the dense kernel](figures/gluon/optimizations.png)
+
+**A note on aggregation.** Two definitions appear in this section. The port and deferred-load figures are the mean of the per-layer speedups; the scheduling figures are the mean over tasks of each task's total attention time. Where both can be computed they differ by under 0.01x, but the gap grows with the spread of the per-layer speedups, which is why the final figure reads 1.283x here and 1.303x in the results section, where the per-layer mean is used throughout.
 
 ## Optimizations: Triton path
 
@@ -405,9 +506,46 @@ end-to-end model time.
 
 ### Gluon path
 
-> **OWNER:** TODO, colleague who ran the MI350X experiments. Do not rewrite this subsection.
->
-> **TODO:** Results and reproduction steps. Evidence: `figures/gluon/`.
+> **OWNER:** Hiroaki Yoshida (MI350X experiments). Do not rewrite this subsection.
+
+Qwen3-8B, all 13 RULER tasks, a 32768-token context and `skip_softmax_threshold = 0.03`, per-layer attention timed over 36 layers against dense measured in the same run on MI350X. Mean tile elision is 55.2%, and both figures are the mean of the 36 per-layer speedups.
+
+| configuration | per-layer mean speedup |
+| --- | --- |
+| skipping | 1.168x |
+| skipping + `defer_v_load` | **1.303x** |
+
+Per task, elision ranges from 45.3% to 61.0% and speedup from 1.181x to 1.424x, and 438 of the 468 (task, layer) pairs are at or above dense.
+
+A nonzero threshold has to be calibrated per model and per sequence length; `skip_softmax_threshold = 0.0` is the default and is exact dense attention, bit-identical to the kernel without this work.
+
+#### Accuracy
+
+Qwen3-8B, RULER, 13 tasks by 50 samples, a 32768-token context and the same threshold, over a full forward pass with each layer feeding its approximated output to the next:
+
+| | 13-task aggregate |
+| --- | --- |
+| dense | 91.58% |
+| BLASST | 91.72% |
+
+Eleven of 13 tasks are unchanged, two lose (`fwe` by 2.0, `cwe` by 0.6) and three gain (`niah_multivalue` by 0.5, `qa_1` and `qa_2` by 2.0 each). At 50 samples per task a 2-percentage-point move is one prompt, so the aggregate is within the resolution of the measurement. We do not claim an improvement, only that no degradation is measurable at this threshold.
+
+#### Reproducing the Gluon results
+
+The kernel work described above is merged upstream as [pull request 1359](https://github.com/lightseekorg/tokenspeed/pull/1359) in TokenSpeed [[13](#references)], so the measured code is the shipped code. All Gluon-path timing and accuracy in this post comes from one container on one MI350X, one GPU per run:
+
+| Component | Version |
+| --- | --- |
+| GPU | AMD Instinct MI350X (gfx950) |
+| ROCm | 7.2.4 |
+| PyTorch | 2.11.0+rocm7.2 |
+| Triton | tokenspeed-triton 3.8.10.post20260721 |
+| Kernel | TokenSpeed Gluon MHA prefill, `gluon_mha_prefill_gfx950`, at pull request 1359 |
+| Model | Qwen3-8B, bf16 |
+| Workload | RULER at 32K, 13 tasks; accuracy over 50 prompts per task with greedy decoding |
+| Kernel config | `BLOCK_M = 128`, `BLOCK_N = 64`, 4 warps, causal, `skip_softmax_threshold = 0.03` |
+
+The instruction counts in [the softmax arithmetic left on skipped blocks](#the-softmax-arithmetic-left-on-skipped-blocks) were taken outside that workload and are labelled where they appear. A ROCm 7.0 and PyTorch 2.10 toolchain was also measured and agreed with the table above.
 
 ### Triton path
 
@@ -542,7 +680,29 @@ The above figure shows that at the calibrated $\lambda$ the accuracy gaps betwee
 
 ### Quark path
 
-> **TODO**
+> **OWNER:** Hiroaki Yoshida.
+
+Everything above takes $\lambda$ as given. Calibration is what produces it, and it is the one part of this work that is not a kernel.
+
+It is implemented in AMD Quark [[14](#references)] as `quark.contrib.attention_sparsity`, an offline step that fits per-model, per-phase coefficients for $\text{scale factor} = a\,e^{b S}$ so that a serving kernel can be given a human-meaningful target sparsity $S$ and derive its own runtime threshold, instead of someone hand-tuning a raw threshold per model and per context length.
+
+It deliberately does not run a production kernel. It puts the model in eager attention and wraps `forward` on attention-named modules only, patching `F.softmax` for the scope of that module's own call, so that an MoE router's gating softmax is never mistaken for attention. The BLASST skip rule is then evaluated on the intercepted pre-softmax scores in pure PyTorch across a sweep of candidate thresholds. No queries, keys or values are captured. Calibration therefore runs at eager speed, but the result is a property of the model rather than of any one kernel, and the fitted coefficients are written into the checkpoint's `config.json` in a form structurally compatible with NVIDIA Model Optimizer's own schema.
+
+Because a tile is elided only when every row in it agrees, the fit belongs to a tile shape. Both tile dimensions are required arguments with no default, since a plausible-looking default would under-count the elision lost to tile granularity while still producing a fit whose $R^2$ looks healthy. A fitted pair therefore belongs to a kernel, not to a model alone. Two calibrations of the same model against different tile geometries will disagree, and neither is wrong; coefficients quoted without the geometry they were fitted for are what make them look inconsistent.
+
+#### Calibrated parameters
+
+Base checkpoints, 8 RULER samples at each of six context lengths from 4096 to 131072, round-robined across all 13 tasks independently at each bin, fitted in log space with a 64 by 128 tile:
+
+| model | $a$ | $b$ | $R^2$ |
+| --- | --- | --- | --- |
+| Qwen3-8B | 1.331873 | 11.245634 | 0.913 |
+| Qwen3-32B | 0.642108 | 11.779660 | 0.912 |
+| Llama-3.1-8B | 0.209495 | 9.693106 | 0.918 |
+
+Two cautions on reading a table like this. The rows are not strictly comparable, because Qwen3-32B needed a smaller calibration chunk size to fit its larger per-layer score tensor in memory at the longest context, and chunk size does move the fit. And $a$ on its own is not interpretable, because the fit is in log space: for that model the chunk-size difference shifts $a$ by about 20% but changes the runtime threshold predicted at the production target of 0.5 by only 1.3%. What matters is always the threshold predicted at the target sparsity actually used.
+
+Feeding the Llama-3.1-8B fit back to the Gluon prefill kernel in this post, at a target sparsity of 0.5 and a 32768-token context, the kernel reports 46.4% measured tile elision, 3.6 percentage points below the target and so on the conservative side of it.
 
 ## Additional insights and future directions
 
@@ -595,27 +755,28 @@ Across all layers of three models, the final kernels reach 45.0% to 50.9% tile e
 to 1.26x attention-kernel speedup on MI355X, with no detectable change in RULER accuracy through
 ATOM. 
 
+The Gluon path on MI350X arrived at the same place by a different route. The port elided 54.7% of K/V blocks across all 36 layers of Qwen3-8B at the same 32K RULER context and ran at 0.942x of dense, because a persistent kernel that pins each workgroup to one query head finishes no earlier than its least-sparse head, and the average head elided 54.7% while the least-sparse head elided 5.6%. Replacing the fixed assignment with a shared atomic work counter, and then claiming the softmax arithmetic that was still running on skipped blocks, took it to 1.30x at 55.2% elision, again with no measurable change in RULER accuracy.
+
 The broader lesson is sparsity is a property of the algorithm, the data and the threshold;
 whereas speedup is a property of the kernel, the compiler, and the hardware. 
-On a chiplet GPU, removed work translates to saved time only if it is done evenly.
-
-> **TODO:** fold in the Gluon path's headline result and name MI350X here once that section
-> lands, or narrow the summary and the title to MI355X.
+Removed work translates to saved time only if whatever is left is spread evenly over the machine, and both kernels had to be told how to do that in a different way.
 
 ## References
 
 1. [J. Yuan, C. Shinn, et al. *BLASST: Dynamic BLocked Attention Sparsity via Softmax Thresholding.* MLSys 2026. arXiv:2512.12087.](https://arxiv.org/abs/2512.12087)
 2. [NVIDIA Technical Blog. *Accelerating Long-Context Inference with Skip Softmax in NVIDIA TensorRT-LLM.*](https://developer.nvidia.com/blog/accelerating-long-context-inference-with-skip-softmax-in-nvidia-tensorrt-llm/)
 3. [AITER: AI Tensor Engine for ROCm.](https://github.com/ROCm/aiter)
-4. [ATOM.](https://github.com/ROCm/ATOM) TODO: verify link.
+4. [ATOM.](https://github.com/ROCm/ATOM)
 5. [T. Dao, D. Y. Fu, S. Ermon, A. Rudra, C. Ré. *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness.* NeurIPS 2022.](https://arxiv.org/abs/2205.14135)
 6. [ROCm documentation.](https://rocm.docs.amd.com)
 7. [Triton.](https://github.com/triton-lang/triton)
-8. TODO: Gluon reference (Triton repository / documentation link).
+8. [Gluon: a lower-level programming model in Triton.](https://triton-lang.org/main/gluon/index.html)
 9. [C.-P. Hsieh, S. Sun, S. Kriman, et al. *RULER: What's the Real Context Size of Your Long-Context Language Models?* arXiv:2404.06654.](https://arxiv.org/abs/2404.06654)
 10. [AMD Instinct MI350 Series microarchitecture.](https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350.html)
 11. [AMD CDNA 4 architecture white paper.](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf)
 12. [AMD Instinct MI300 Series / MI350 Series workload optimization, including XCD-aware workgroup scheduling.](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/optimization/workload-optimization.html#xcd-aware-workgroup-scheduling)
+13. [TokenSpeed.](https://github.com/lightseekorg/tokenspeed) The skip-softmax prefill work described here is [pull request 1359](https://github.com/lightseekorg/tokenspeed/pull/1359).
+14. [AMD Quark.](https://github.com/amd/Quark) TODO: the attention-sparsity calibration lands in the public repository in early December; add the example path once it does.
 
 > **TODO:** Add links to the Gluon, AITER, ATOM, and Triton pull requests once their final numbers and status are confirmed.
 
