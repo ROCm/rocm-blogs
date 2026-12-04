@@ -451,6 +451,125 @@ def fig_accuracy():
     save(fig, "atom/accuracy.png")
 
 
+# ================================================= 8. Gluon head imbalance
+def fig_gluon_head_imbalance():
+    """Per-head elision spread on the Gluon path.
+
+    Transcribed from the per-head elision measurement on MI350X
+    (Qwen3-8B, ctx=32768, skip_softmax_threshold=0.03).
+    """
+    # niah_single_1, 36 layers, 32 query heads each
+    lo = [0.0, 0.0, 0.0, 0.0, 0.0, 0.1, 0.0, 0.0, 0.2, 0.0, 17.2, 8.2,
+          0.0, 0.0, 6.2, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.3, 0.0, 0.1,
+          0.0, 0.0, 6.0, 1.8, 1.7, 0.0, 0.0, 0.8, 28.8, 0.0, 0.0, 0.1]
+    mid = [9.9, 4.8, 17.3, 49.4, 78.5, 67.4, 36.8, 81.6, 86.0, 65.4, 90.0,
+           66.5, 62.2, 65.9, 78.2, 52.1, 58.4, 32.5, 41.0, 49.0, 28.3, 44.4,
+           45.3, 59.3, 63.5, 79.2, 78.4, 82.5, 74.6, 75.2, 86.9, 75.4, 85.1,
+           77.9, 63.4, 67.9]
+    hi = [35.2, 36.1, 62.6, 97.9, 98.5, 96.1, 90.2, 98.0, 98.6, 98.7, 98.2,
+          97.7, 97.1, 97.6, 97.6, 96.7, 98.4, 88.3, 92.3, 95.4, 91.2, 94.9,
+          94.6, 93.4, 95.3, 95.1, 95.9, 95.8, 95.1, 95.8, 96.1, 96.3, 95.3,
+          96.0, 94.8, 98.0]
+
+    tasks = ["niah_single_1", "qa_2", "qa_1", "vt", "fwe", "niah_multivalue",
+             "niah_single_2", "niah_single_3", "niah_multikey_1",
+             "niah_multiquery", "niah_multikey_3", "cwe", "niah_multikey_2"]
+    t_mean = [60.6, 59.7, 57.6, 57.3, 56.7, 54.6, 54.6, 54.4, 54.3, 54.2,
+              53.1, 49.4, 44.9]
+    t_worst = [2.0, 15.2, 14.9, 1.1, 0.4, 7.6, 7.7, 7.5, 7.5, 7.4, 1.0,
+               0.8, 0.1]
+
+    fig, (axa, axb) = plt.subplots(1, 2, figsize=(10.4, 3.9),
+                                   gridspec_kw={"width_ratios": [1.35, 1],
+                                                "wspace": 0.52})
+
+    x = np.arange(36)
+    axa.fill_between(x, lo, hi, color=LIGHT, zorder=1,
+                     label="slowest to fastest head")
+    axa.plot(x, mid, color=BLUE, lw=1.6, zorder=3, label="average head")
+    axa.plot(x, lo, color=RED, lw=1.6, zorder=4, label="least-sparse head")
+    axa.annotate("layer 30: 86.9% on average,\nand one head elides nothing",
+                 xy=(30, 0.5), xytext=(13.5, 20), fontsize=8.4, color=RED,
+                 bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="none",
+                           alpha=0.9),
+                 arrowprops=dict(arrowstyle="->", color=RED, lw=1.1))
+    axa.set_xlabel("layer")
+    axa.set_ylabel("tile elision (%)")
+    axa.set_xlim(-0.5, 35.5)
+    axa.set_ylim(0, 120)
+    axa.set_yticks(np.arange(0, 101, 20))
+    axa.yaxis.grid(True, zorder=0)
+    axa.set_axisbelow(True)
+    axa.legend(loc="upper center", bbox_to_anchor=(0.5, 1.02), ncol=3,
+               fontsize=8.2, frameon=True, facecolor="white",
+               edgecolor="none", framealpha=0.92)
+    axa.set_title("(a) niah_single_1: the spread is inside each layer",
+                  fontsize=10.5)
+
+    y = np.arange(len(tasks))[::-1]
+    axb.barh(y + 0.19, t_mean, height=0.36, color=BLUE, zorder=2,
+             label="average head")
+    axb.barh(y - 0.19, t_worst, height=0.36, color=RED, zorder=2,
+             label="least-sparse head")
+    for yi, w in zip(y, t_worst):
+        axb.annotate(f"{w:.1f}", (w, yi - 0.19), xytext=(3, 0), fontsize=7.2,
+                     textcoords="offset points", va="center", color=RED)
+    axb.set_yticks(y, tasks, fontsize=7.8)
+    axb.set_xlabel("tile elision (%)")
+    axb.set_xlim(0, 108)
+    axb.xaxis.grid(True, zorder=0)
+    axb.set_axisbelow(True)
+    axb.legend(loc="lower right", fontsize=8.4)
+    axb.set_title("(b) every task, same picture", fontsize=10.5)
+
+    fig.text(0.5, -0.07,
+             "MI350X, Qwen3-8B, RULER 32K, skip_softmax_threshold=0.03, "
+             "36 layers x 32 query heads.\nAcross all 13 tasks the average "
+             "head elides 54.7% and the least-sparse head 5.6%.",
+             ha="center", fontsize=8.5, color="#666666")
+    save(fig, "gluon/head-imbalance.png")
+
+
+# ================================================= 9. Gluon optimisation path
+def fig_gluon_optimizations():
+    """What each Gluon-path change was worth.
+
+    Transcribed from the BLASST Sync decks of 2026-08-25 and 2026-09-08
+    (Qwen3-8B, ctx=32768, threshold=0.03, MI350X, 13 RULER tasks, aggregated
+    over the total attention time of the 36 layers).
+    """
+    labels = ["port of the skip rule",
+              "+ deferred value load",
+              "+ static head rotation",
+              "+ shared atomic counter",
+              "+ softmax update elided"]
+    vals = [0.980, 0.942, 1.052, 1.133, 1.283]
+    cols = [GREY, RED, GOLD, TEAL, TEAL]
+
+    fig, ax = plt.subplots(figsize=(8.0, 3.8))
+    y = np.arange(len(labels))[::-1]
+    ax.barh(y, vals, height=0.56, color=cols, zorder=2)
+    ax.axvline(1.0, color=DARK, ls="--", lw=1.2, zorder=3)
+    ax.text(1.012, y[-1] - 0.52, "dense", fontsize=8.6, color=DARK)
+    for yi, v in zip(y, vals):
+        ax.annotate(f"{v:.3f}x", (v, yi), xytext=(5, 0), fontsize=9.4,
+                    textcoords="offset points", va="center", color=DARK)
+    ax.set_yticks(y, labels, fontsize=9)
+    ax.set_xlabel("attention-kernel speedup over dense")
+    ax.set_xlim(0, 1.42)
+    ax.xaxis.grid(True, zorder=0)
+    ax.set_axisbelow(True)
+    ax.set_title("Attention-kernel speedup after each change", fontsize=11)
+    fig.text(0.5, -0.115,
+             "MI350X, Qwen3-8B, RULER 32K, skip_softmax_threshold=0.03, "
+             "54.7% to 55.2% mean tile elision throughout.\nThe first two bars "
+             "are the mean of the per-layer speedups; the last three are the "
+             "mean over tasks of each task's total attention time.\nThe two "
+             "definitions differ by under 0.01x where both can be computed.",
+             ha="center", fontsize=8.5, color="#666666")
+    save(fig, "gluon/optimizations.png")
+
+
 if __name__ == "__main__":
     fig_skip_rule()
     fig_port_baseline()
@@ -460,4 +579,6 @@ if __name__ == "__main__":
     fig_ablation()
     fig_final_models()
     fig_accuracy()
+    fig_gluon_head_imbalance()
+    fig_gluon_optimizations()
     print("done")
