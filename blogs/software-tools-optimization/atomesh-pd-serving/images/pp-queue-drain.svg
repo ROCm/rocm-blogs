@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="pp-queue-drain-title pp-queue-drain-desc">
+<title id="pp-queue-drain-title">A pipeline keeps draining the prefill queue after TP4 saturates</title>
+<desc id="pp-queue-drain-desc">Total tokens per second and median TTFT against concurrency for GLM-5.2-MXFP4 prefill on four MI355X GPUs, TP1 x PP4 (CPP) against TP4, both feeding the same TP4 decode, synthetic 8K-input 1K-output load from ATOM PR 1552. TP4 throughput flattens near 29K tokens/s from c128 and its TTFT climbs to 37.9 s at c256; CPP keeps scaling to 46K tokens/s with TTFT 1.6 s. At c4 TP4 answers faster.</desc>
+<defs><marker id="pp-queue-drain-arrow-m" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker><marker id="pp-queue-drain-arrow-b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#3568a8"/></marker><marker id="pp-queue-drain-arrow-g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#347a4a"/></marker><marker id="pp-queue-drain-arrow-a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#9a6b00"/></marker><marker id="pp-queue-drain-arrow-r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#b34a43"/></marker><marker id="pp-queue-drain-arrow-l" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#73549a"/></marker></defs>
+<style>text{font-family:"Segoe UI",Arial,sans-serif} .mono{font-family:"DejaVu Sans Mono",Menlo,Consolas,monospace}</style>
+<rect width="1200" height="720" rx="18" fill="#f8fafc"/>
+<text x="32.0" y="50.0" font-size="30" font-weight="700" fill="#172033" text-anchor="start">A pipeline keeps draining the prefill queue after TP4 saturates</text>
+<text x="32.0" y="86.0" font-size="25" font-weight="400" fill="#64748b" text-anchor="start">GLM-5.2-MXFP4 prefill on 4 MI355X GPUs, same TP4 decode; synthetic 8K in / 1K out</text>
+<rect x="48.0" y="120.0" width="522.0" height="480.0" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="68.0" y="146.0" font-size="23" font-weight="700" fill="#172033" text-anchor="start">Total tokens/s</text>
+<text x="110.0" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">4</text>
+<text x="181.7" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">8</text>
+<text x="253.3" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">16</text>
+<text x="325.0" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">32</text>
+<text x="396.7" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">64</text>
+<text x="468.3" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">128</text>
+<text x="540.0" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">256</text>
+<text x="325.0" y="628.0" font-size="20" font-weight="400" fill="#64748b" text-anchor="middle">concurrency</text>
+<rect x="628.0" y="120.0" width="522.0" height="480.0" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="648.0" y="146.0" font-size="23" font-weight="700" fill="#172033" text-anchor="start">TTFT p50 (s, log scale)</text>
+<text x="690.0" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">4</text>
+<text x="761.7" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">8</text>
+<text x="833.3" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">16</text>
+<text x="905.0" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">32</text>
+<text x="976.7" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">64</text>
+<text x="1048.3" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">128</text>
+<text x="1120.0" y="590.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">256</text>
+<text x="905.0" y="628.0" font-size="20" font-weight="400" fill="#64748b" text-anchor="middle">concurrency</text>
+<path d="M110.0 560.0 L540.0 560.0" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="100.0" y="566.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">0</text>
+<path d="M110.0 483.6 L540.0 483.6" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="100.0" y="489.6" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">10K</text>
+<path d="M110.0 407.2 L540.0 407.2" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="100.0" y="413.2" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">20K</text>
+<path d="M110.0 330.8 L540.0 330.8" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="100.0" y="336.8" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">30K</text>
+<path d="M110.0 254.4 L540.0 254.4" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="100.0" y="260.4" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">40K</text>
+<path d="M110.0 178.0 L540.0 178.0" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="100.0" y="184.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">50K</text>
+<path d="M690.0 523.2 L1120.0 523.2" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680.0" y="529.2" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">0.5</text>
+<path d="M690.0 473.2 L1120.0 473.2" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680.0" y="479.2" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">1</text>
+<path d="M690.0 423.2 L1120.0 423.2" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680.0" y="429.2" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">2</text>
+<path d="M690.0 357.2 L1120.0 357.2" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680.0" y="363.2" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">5</text>
+<path d="M690.0 307.2 L1120.0 307.2" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680.0" y="313.2" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">10</text>
+<path d="M690.0 257.2 L1120.0 257.2" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680.0" y="263.2" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">20</text>
+<path d="M690.0 191.1 L1120.0 191.1" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680.0" y="197.1" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">50</text>
+<path d="M110.0 542.3 L181.7 528.3 L253.3 501.4 L325.0 466.0 L396.7 411.9 L468.3 320.7 L540.0 208.6" fill="none" stroke="#3568a8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="110.0" cy="542.3" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="181.7" cy="528.3" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="253.3" cy="501.4" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="325.0" cy="466.0" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="396.7" cy="411.9" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="468.3" cy="320.7" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="540.0" cy="208.6" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<path d="M690.0 498.5 L761.7 494.4 L833.3 493.2 L905.0 489.2 L976.7 483.5 L1048.3 469.4 L1120.0 438.7" fill="none" stroke="#3568a8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="690.0" cy="498.5" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="761.7" cy="494.4" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="833.3" cy="493.2" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="905.0" cy="489.2" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="976.7" cy="483.5" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="1048.3" cy="469.4" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<circle cx="1120.0" cy="438.7" r="6" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<path d="M110.0 542.1 L181.7 528.0 L253.3 501.5 L325.0 464.9 L396.7 413.1 L468.3 341.8 L540.0 333.4" fill="none" stroke="#9a6b00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="104.0" y="536.1" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="175.7" y="522.0" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="247.3" y="495.5" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="319.0" y="458.9" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="390.7" y="407.1" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="462.3" y="335.8" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="534.0" y="327.4" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<path d="M690.0 525.5 L761.7 521.7 L833.3 518.4 L905.0 489.4 L976.7 479.1 L1048.3 375.6 L1120.0 211.0" fill="none" stroke="#9a6b00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="684.0" y="519.5" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="755.7" y="515.7" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="827.3" y="512.4" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="899.0" y="483.4" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="970.7" y="473.1" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="1042.3" y="369.6" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<rect x="1114.0" y="205.0" width="12.0" height="12.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<text x="532.0" y="194.6" font-size="20" font-weight="700" fill="#3568a8" text-anchor="end">46.0K</text>
+<text x="532.0" y="359.4" font-size="20" font-weight="700" fill="#9a6b00" text-anchor="end">29.7K</text>
+<text x="1110.0" y="217.0" font-size="20" font-weight="700" fill="#9a6b00" text-anchor="end">37.9 s</text>
+<text x="1124.0" y="478.7" font-size="20" font-weight="700" fill="#3568a8" text-anchor="end">1.6 s</text>
+<text x="700.0" y="549.5" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">c4: TP4 484 ms &lt; PP4 704 ms</text>
+<circle cx="120.0" cy="676.0" r="7" fill="#3568a8" stroke="#3568a8" stroke-width="2"/>
+<text x="138.0" y="682.0" font-size="22" font-weight="400" fill="#172033" text-anchor="start">TP1 × PP4 (CPP)</text>
+<rect x="413.0" y="669.0" width="14.0" height="14.0" rx="2" fill="white" stroke="#9a6b00" stroke-width="2"/>
+<text x="438.0" y="682.0" font-size="22" font-weight="400" fill="#172033" text-anchor="start">TP4</text>
+</svg>

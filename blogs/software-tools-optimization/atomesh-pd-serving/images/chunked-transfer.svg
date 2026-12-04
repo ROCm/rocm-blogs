@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690" role="img" aria-labelledby="chunked-transfer-title chunked-transfer-desc">
+<title id="chunked-transfer-title">Reserve on decode first, then send KV as prefill produces it</title>
+<desc id="chunked-transfer-desc">Schematic timeline of one request whose prompt has a reused history and three new chunks. Before: ATOMesh sends the request to prefill, waits for prefill to finish, then sends it to decode, which reserves KV space; only then does the whole KV cross to decode. After: ATOMesh sends both requests together, decode reserves space first, and prefill sends each chunk&#x27;s KV as soon as that chunk is computed. Decode starts earlier but holds its reserved space for longer, shown as a dashed span on the decode row.</desc>
+<defs><marker id="chunked-transfer-arrow-m" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker><marker id="chunked-transfer-arrow-b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#3568a8"/></marker><marker id="chunked-transfer-arrow-g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#347a4a"/></marker><marker id="chunked-transfer-arrow-a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#9a6b00"/></marker><marker id="chunked-transfer-arrow-r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#b34a43"/></marker><marker id="chunked-transfer-arrow-l" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#73549a"/></marker></defs>
+<style>text{font-family:"Segoe UI",Arial,sans-serif} .mono{font-family:"DejaVu Sans Mono",Menlo,Consolas,monospace}</style>
+<rect width="1200" height="690" rx="18" fill="#f8fafc"/>
+<text x="32.0" y="50.0" font-size="30" font-weight="700" fill="#172033" text-anchor="start">Reserve on decode first, then send KV as prefill produces it</text>
+<text x="32.0" y="86.0" font-size="25" font-weight="400" fill="#64748b" text-anchor="start">One request with a reused history and three new chunks; schematic, not to scale.</text>
+<rect x="32.0" y="124.0" width="1136.0" height="256.0" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="52.0" y="158.0" font-size="25" font-weight="700" fill="#b34a43" text-anchor="start">Before: relay through the router</text>
+<text x="52.0" y="204.0" font-size="22" font-weight="700" fill="#64748b" text-anchor="start">ATOMesh</text>
+<text x="52.0" y="250.0" font-size="22" font-weight="700" fill="#64748b" text-anchor="start">Prefill</text>
+<text x="52.0" y="296.0" font-size="22" font-weight="700" fill="#64748b" text-anchor="start">KV transfer</text>
+<text x="52.0" y="342.0" font-size="22" font-weight="700" fill="#64748b" text-anchor="start">Decode</text>
+<rect x="32.0" y="404.0" width="1136.0" height="256.0" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="52.0" y="438.0" font-size="25" font-weight="700" fill="#347a4a" text-anchor="start">After: chunked transfer</text>
+<text x="52.0" y="484.0" font-size="22" font-weight="700" fill="#64748b" text-anchor="start">ATOMesh</text>
+<text x="52.0" y="530.0" font-size="22" font-weight="700" fill="#64748b" text-anchor="start">Prefill</text>
+<text x="52.0" y="576.0" font-size="22" font-weight="700" fill="#64748b" text-anchor="start">KV transfer</text>
+<text x="52.0" y="622.0" font-size="22" font-weight="700" fill="#64748b" text-anchor="start">Decode</text>
+<rect x="250.0" y="180.0" width="71.1" height="34.0" rx="6" fill="#e3e5f3" stroke="#73549a" stroke-width="1.5"/>
+<text x="285.5" y="203.0" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">to P</text>
+<rect x="676.3" y="180.0" width="47.4" height="34.0" rx="6" fill="#e3e5f3" stroke="#73549a" stroke-width="1.5"/>
+<text x="700.0" y="203.0" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">to D</text>
+<rect x="321.1" y="226.0" width="118.4" height="34.0" rx="6" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="380.3" y="249.0" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">chunk 1</text>
+<rect x="439.5" y="226.0" width="118.4" height="34.0" rx="6" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="498.7" y="249.0" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">chunk 2</text>
+<rect x="557.9" y="226.0" width="118.4" height="34.0" rx="6" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="617.1" y="249.0" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">chunk 3</text>
+<rect x="794.7" y="272.0" width="290.1" height="34.0" rx="6" fill="#fff3d6" stroke="#9a6b00" stroke-width="1.5"/>
+<text x="939.8" y="295.0" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">history + chunks 1–3</text>
+<rect x="723.7" y="318.0" width="71.1" height="34.0" rx="6" fill="#e3e5f3" stroke="#73549a" stroke-width="1.5"/>
+<text x="759.2" y="341.0" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">reserve</text>
+<rect x="798.7" y="318.0" width="282.1" height="34.0" rx="6" fill="white" stroke="#73549a" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="939.8" y="341.0" font-size="16" font-weight="700" fill="#73549a" text-anchor="middle">space held</text>
+<rect x="1084.9" y="318.0" width="65.1" height="34.0" rx="6" fill="#daeee7" stroke="#347a4a" stroke-width="1.5"/>
+<text x="1117.4" y="341.0" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">decode</text>
+<rect x="250.0" y="460.0" width="71.1" height="34.0" rx="6" fill="#e3e5f3" stroke="#73549a" stroke-width="1.5"/>
+<text x="285.5" y="483.0" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">to P + D</text>
+<rect x="321.1" y="598.0" width="71.1" height="34.0" rx="6" fill="#e3e5f3" stroke="#73549a" stroke-width="1.5"/>
+<text x="356.6" y="621.0" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">reserve</text>
+<rect x="396.1" y="598.0" width="430.2" height="34.0" rx="6" fill="white" stroke="#73549a" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="611.2" y="621.0" font-size="16" font-weight="700" fill="#73549a" text-anchor="middle">space held</text>
+<rect x="392.1" y="506.0" width="118.4" height="34.0" rx="6" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="451.3" y="529.0" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">chunk 1</text>
+<rect x="510.5" y="506.0" width="118.4" height="34.0" rx="6" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="569.7" y="529.0" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">chunk 2</text>
+<rect x="628.9" y="506.0" width="118.4" height="34.0" rx="6" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="688.2" y="529.0" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">chunk 3</text>
+<rect x="510.5" y="552.0" width="236.8" height="34.0" rx="6" fill="#fff3d6" stroke="#9a6b00" stroke-width="1.5"/>
+<text x="628.9" y="575.0" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">history + chunk 1</text>
+<rect x="747.4" y="552.0" width="41.4" height="34.0" rx="6" fill="#fff3d6" stroke="#9a6b00" stroke-width="1.5"/>
+<text x="768.1" y="575.0" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">2</text>
+<rect x="788.8" y="552.0" width="41.4" height="34.0" rx="6" fill="#fff3d6" stroke="#9a6b00" stroke-width="1.5"/>
+<text x="809.5" y="575.0" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">3</text>
+<rect x="830.3" y="598.0" width="65.1" height="34.0" rx="6" fill="#daeee7" stroke="#347a4a" stroke-width="1.5"/>
+<text x="862.8" y="621.0" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">decode</text>
+<path d="M903.4 620.0 L1084.9 620.0" fill="none" stroke="#347a4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="990.1" y="612.0" font-size="20" font-weight="700" fill="#347a4a" text-anchor="middle">starts earlier</text>
+</svg>

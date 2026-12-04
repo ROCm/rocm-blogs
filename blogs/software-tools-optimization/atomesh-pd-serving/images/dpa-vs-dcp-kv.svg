@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500" role="img" aria-labelledby="dpa-vs-dcp-kv-title dpa-vs-dcp-kv-desc">
+<title id="dpa-vs-dcp-kv-title">Balanced by sessions, unbalanced by bytes</title>
+<desc id="dpa-vs-dcp-kv-desc">Measured KV needed by the sessions on each GPU of a DPA4 decode at concurrency 32, as a share of that GPU&#x27;s KV pool: 48.6, 117.4, 107.8 and 104.2 percent, although sessions were split 21, 21, 22 and 22. A dashed line marks the mean, 94.5 percent, which decode context parallelism would place on every rank by splitting each request a quarter per rank.</desc>
+<defs><marker id="dpa-vs-dcp-kv-arrow-m" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker><marker id="dpa-vs-dcp-kv-arrow-b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#3568a8"/></marker><marker id="dpa-vs-dcp-kv-arrow-g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#347a4a"/></marker><marker id="dpa-vs-dcp-kv-arrow-a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#9a6b00"/></marker><marker id="dpa-vs-dcp-kv-arrow-r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#b34a43"/></marker><marker id="dpa-vs-dcp-kv-arrow-l" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#73549a"/></marker></defs>
+<style>text{font-family:"Segoe UI",Arial,sans-serif} .mono{font-family:"DejaVu Sans Mono",Menlo,Consolas,monospace}</style>
+<rect width="880" height="500" rx="18" fill="#f8fafc"/>
+<text x="32.0" y="50.0" font-size="26" font-weight="700" fill="#172033" text-anchor="start">Balanced by sessions, unbalanced by bytes</text>
+<text x="32.0" y="86.0" font-size="22" font-weight="400" fill="#64748b" text-anchor="start">GLM-5.2/GLM-5.3 decode, CPP4 prefill + DPA4 decode, c32, 630 s window.</text>
+<text x="32.0" y="118.0" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">KV needed by each GPU&#x27;s sessions, as % of that GPU&#x27;s KV pool</text>
+<path d="M120.0 380.0 L640.0 380.0" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="110.0" y="385.0" font-size="17" font-weight="400" fill="#64748b" text-anchor="end">0%</text>
+<path d="M120.0 284.0 L640.0 284.0" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="110.0" y="289.0" font-size="17" font-weight="400" fill="#64748b" text-anchor="end">50%</text>
+<path d="M120.0 188.0 L640.0 188.0" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="110.0" y="193.0" font-size="17" font-weight="400" fill="#64748b" text-anchor="end">100%</text>
+<rect x="150.0" y="286.7" width="64.0" height="93.3" rx="4" fill="#daeee7" stroke="#347a4a" stroke-width="1"/>
+<text x="182.0" y="278.7" font-size="18" font-weight="700" fill="#172033" text-anchor="middle">48.6%</text>
+<text x="182.0" y="404.0" font-size="17" font-weight="700" fill="#172033" text-anchor="middle">GPU 0</text>
+<text x="182.0" y="424.0" font-size="16" font-weight="400" fill="#64748b" text-anchor="middle">21 sessions</text>
+<rect x="275.0" y="154.6" width="64.0" height="225.4" rx="4" fill="#ffe2dd" stroke="#b34a43" stroke-width="1"/>
+<text x="307.0" y="146.6" font-size="18" font-weight="700" fill="#172033" text-anchor="middle">117.4%</text>
+<text x="307.0" y="404.0" font-size="17" font-weight="700" fill="#172033" text-anchor="middle">GPU 1</text>
+<text x="307.0" y="424.0" font-size="16" font-weight="400" fill="#64748b" text-anchor="middle">21 sessions</text>
+<rect x="400.0" y="173.0" width="64.0" height="207.0" rx="4" fill="#ffe2dd" stroke="#b34a43" stroke-width="1"/>
+<text x="432.0" y="165.0" font-size="18" font-weight="700" fill="#172033" text-anchor="middle">107.8%</text>
+<text x="432.0" y="404.0" font-size="17" font-weight="700" fill="#172033" text-anchor="middle">GPU 2</text>
+<text x="432.0" y="424.0" font-size="16" font-weight="400" fill="#64748b" text-anchor="middle">22 sessions</text>
+<rect x="525.0" y="179.9" width="64.0" height="200.1" rx="4" fill="#ffe2dd" stroke="#b34a43" stroke-width="1"/>
+<text x="557.0" y="171.9" font-size="18" font-weight="700" fill="#172033" text-anchor="middle">104.2%</text>
+<text x="557.0" y="404.0" font-size="17" font-weight="700" fill="#172033" text-anchor="middle">GPU 3</text>
+<text x="557.0" y="424.0" font-size="16" font-weight="400" fill="#64748b" text-anchor="middle">22 sessions</text>
+<path d="M120.0 188.0 L640.0 188.0" fill="none" stroke="#b34a43" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6"/>
+<path d="M120.0 198.6 L640.0 198.6" fill="none" stroke="#3568a8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6"/>
+<text x="652.0" y="182.0" font-size="18" font-weight="700" fill="#b34a43" text-anchor="start">KV pool</text>
+<text x="652.0" y="216.6" font-size="18" font-weight="700" fill="#3568a8" text-anchor="start">mean 94.5%</text>
+<text x="652.0" y="234.6" font-size="16" font-weight="400" fill="#3568a8" text-anchor="start">= every GPU</text>
+<text x="652.0" y="250.6" font-size="16" font-weight="400" fill="#3568a8" text-anchor="start">under DCP4</text>
+<text x="32.0" y="468.0" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">In all 1,978 steps where a request waited for KV, it would have fit on the least-loaded GPU.</text>
+</svg>

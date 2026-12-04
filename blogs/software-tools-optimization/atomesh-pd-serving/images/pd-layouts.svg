@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="530" viewBox="0 0 1200 530" role="img" aria-labelledby="pd-layouts-title pd-layouts-desc">
+<title id="pd-layouts-title">Our GLM-5.2 deployment for AgentX</title>
+<desc id="pd-layouts-desc">One ATOM prefill runs chunked pipeline parallelism (CPP), TP1 x PP4 on four GPUs, and splits KV by layers: GPU 0 holds layers 1-20, GPU 1 layers 21-40, GPU 2 layers 41-60 and GPU 3 layers 61-78, for every token. Behind it, at 1P1D and 1P2D, M ATOM decodes each run attention on TP4 x DCP4 (decode context parallelism) on four GPUs and split KV by tokens: GPU i holds tokens i, i+4, i+8 and so on, for every layer. The KV connector re-lays out each request&#x27;s KV on its way from prefill to decode.</desc>
+<defs><marker id="pd-layouts-arrow-m" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker><marker id="pd-layouts-arrow-b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#3568a8"/></marker><marker id="pd-layouts-arrow-g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#347a4a"/></marker><marker id="pd-layouts-arrow-a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#9a6b00"/></marker><marker id="pd-layouts-arrow-r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#b34a43"/></marker><marker id="pd-layouts-arrow-l" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#73549a"/></marker></defs>
+<style>text{font-family:"Segoe UI",Arial,sans-serif} .mono{font-family:"DejaVu Sans Mono",Menlo,Consolas,monospace}</style>
+<rect width="1200" height="530" rx="18" fill="#f8fafc"/>
+<text x="32.0" y="50.0" font-size="30" font-weight="700" fill="#172033" text-anchor="start">Our GLM-5.2 deployment for AgentX</text>
+<text x="32.0" y="86.0" font-size="25" font-weight="400" fill="#64748b" text-anchor="start">One CPP prefill feeds M DCP decodes, as at 1P1D and 1P2D.</text>
+<rect x="40.0" y="120.0" width="400.0" height="340.0" rx="14" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="240.0" y="156.0" font-size="25" font-weight="700" fill="#172033" text-anchor="middle">ATOM prefill · CPP</text>
+<text x="240.0" y="184.0" font-size="20" font-weight="400" fill="#64748b" text-anchor="middle">TP1 × PP4</text>
+<rect x="81.0" y="202.0" width="318.0" height="118.0" rx="8" fill="white" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="89.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="108.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="127.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="146.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="165.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="184.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="203.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="222.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="241.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="260.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="279.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="298.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="317.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="336.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="355.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="374.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="89.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="108.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="127.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="146.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="165.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="184.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="203.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="222.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="241.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="260.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="279.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="298.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="317.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="336.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="355.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="374.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="89.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="108.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="127.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="146.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="165.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="184.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="203.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="222.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="241.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="260.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="279.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="298.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="317.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="336.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="355.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="374.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="89.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="108.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="127.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="146.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="165.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="184.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="203.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="222.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="241.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="260.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="279.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="298.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="317.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="336.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="355.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="374.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<text x="71" y="262" font-size="17" fill="#64748b" text-anchor="middle" transform="rotate(-90 71 262)">layers</text>
+<text x="391.0" y="336.0" font-size="17" font-weight="400" fill="#64748b" text-anchor="end">tokens →</text>
+<text x="240.0" y="364.0" font-size="23" font-weight="700" fill="#172033" text-anchor="middle">KV split by layers</text>
+<rect x="66.0" y="382.0" width="80.0" height="30.0" rx="5" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<text x="106.0" y="403.0" font-size="17" font-weight="700" fill="white" text-anchor="middle">L1–20</text>
+<rect x="154.0" y="382.0" width="80.0" height="30.0" rx="5" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<text x="194.0" y="403.0" font-size="17" font-weight="700" fill="white" text-anchor="middle">L21–40</text>
+<rect x="242.0" y="382.0" width="80.0" height="30.0" rx="5" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<text x="282.0" y="403.0" font-size="17" font-weight="700" fill="#172033" text-anchor="middle">L41–60</text>
+<rect x="330.0" y="382.0" width="80.0" height="30.0" rx="5" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<text x="370.0" y="403.0" font-size="17" font-weight="700" fill="#172033" text-anchor="middle">L61–78</text>
+<text x="238.0" y="438.0" font-size="18" font-weight="400" fill="#64748b" text-anchor="middle">layers per GPU</text>
+<rect x="784.0" y="144.0" width="400.0" height="340.0" rx="14" fill="white" stroke="#3568a8" stroke-width="1.5"/>
+<rect x="772.0" y="132.0" width="400.0" height="340.0" rx="14" fill="white" stroke="#3568a8" stroke-width="1.5"/>
+<rect x="760.0" y="120.0" width="400.0" height="340.0" rx="14" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="960.0" y="156.0" font-size="25" font-weight="700" fill="#172033" text-anchor="middle">ATOM decode × M</text>
+<text x="960.0" y="184.0" font-size="20" font-weight="400" fill="#64748b" text-anchor="middle">attention TP4 × DCP4 · MoE TP4</text>
+<rect x="801.0" y="202.0" width="318.0" height="118.0" rx="8" fill="white" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="809.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="828.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="847.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="866.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="885.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="904.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="923.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="942.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="961.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="980.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="999.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1018.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1037.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1056.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1075.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1094.0" y="210.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="809.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="828.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="847.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="866.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="885.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="904.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="923.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="942.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="961.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="980.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="999.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1018.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1037.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1056.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1075.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1094.0" y="236.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="809.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="828.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="847.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="866.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="885.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="904.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="923.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="942.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="961.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="980.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="999.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1018.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1037.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1056.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1075.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1094.0" y="262.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="809.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="828.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="847.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="866.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="885.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="904.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="923.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="942.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="961.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="980.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="999.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1018.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1037.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1056.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1075.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<rect x="1094.0" y="288.0" width="17.0" height="24.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<text x="791" y="262" font-size="17" fill="#64748b" text-anchor="middle" transform="rotate(-90 791 262)">layers</text>
+<text x="1111.0" y="336.0" font-size="17" font-weight="400" fill="#64748b" text-anchor="end">tokens →</text>
+<text x="960.0" y="364.0" font-size="23" font-weight="700" fill="#172033" text-anchor="middle">KV split by tokens</text>
+<rect x="786.0" y="382.0" width="80.0" height="30.0" rx="5" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<text x="826.0" y="403.0" font-size="17" font-weight="700" fill="white" text-anchor="middle">0,4,8…</text>
+<rect x="874.0" y="382.0" width="80.0" height="30.0" rx="5" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<text x="914.0" y="403.0" font-size="17" font-weight="700" fill="white" text-anchor="middle">1,5,9…</text>
+<rect x="962.0" y="382.0" width="80.0" height="30.0" rx="5" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<text x="1002.0" y="403.0" font-size="17" font-weight="700" fill="#172033" text-anchor="middle">2,6,10…</text>
+<rect x="1050.0" y="382.0" width="80.0" height="30.0" rx="5" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<text x="1090.0" y="403.0" font-size="17" font-weight="700" fill="#172033" text-anchor="middle">3,7,11…</text>
+<text x="958.0" y="438.0" font-size="18" font-weight="400" fill="#64748b" text-anchor="middle">tokens per GPU</text>
+<text x="470.0" y="164.0" font-size="19" font-weight="700" fill="#64748b" text-anchor="start">GPU</text>
+<rect x="528.0" y="148.0" width="22.0" height="20.0" rx="3" fill="#3568a8" stroke="#3568a8" stroke-width="0.8"/>
+<text x="558.0" y="164.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">0</text>
+<rect x="580.0" y="148.0" width="22.0" height="20.0" rx="3" fill="#6b93c7" stroke="#3568a8" stroke-width="0.8"/>
+<text x="610.0" y="164.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">1</text>
+<rect x="632.0" y="148.0" width="22.0" height="20.0" rx="3" fill="#9dbadf" stroke="#3568a8" stroke-width="0.8"/>
+<text x="662.0" y="164.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">2</text>
+<rect x="684.0" y="148.0" width="22.0" height="20.0" rx="3" fill="#cfdff0" stroke="#3568a8" stroke-width="0.8"/>
+<text x="714.0" y="164.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">3</text>
+<path d="M448.0 262.0 L750.0 262.0" fill="none" stroke="#9a6b00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#pd-layouts-arrow-a)"/>
+<text x="600.0" y="242.0" font-size="24" font-weight="700" fill="#9a6b00" text-anchor="middle">KV connector</text>
+<text x="600.0" y="296.0" font-size="19" font-weight="700" fill="#9a6b00" text-anchor="middle">by layers → by tokens</text>
+<text x="600.0" y="382.0" font-size="19" font-weight="700" fill="#64748b" text-anchor="middle">more decodes:</text>
+<text x="600.0" y="406.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">higher interactivity</text>
+<text x="600.0" y="438.0" font-size="19" font-weight="700" fill="#64748b" text-anchor="middle">fewer decodes:</text>
+<text x="600.0" y="462.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">more tokens per GPU</text>
+<text x="32.0" y="506.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">The number of decodes per prefill depends on the workload.</text>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="684" viewBox="0 0 1200 684" role="img" aria-labelledby="atomesh-stack-title atomesh-stack-desc">
+<title id="atomesh-stack-title">ATOMesh architecture</title>
+<desc id="atomesh-stack-desc">ATOMesh has three parts. A Rust router picks one prefill and one decode for each request, with cache-aware routing. Prefill and decode are independent ATOM engines in separately sized pools, and each picks its own parallelism: tensor, pipeline or data-parallel attention with expert parallelism for prefill, and tensor, decode context or data-parallel attention with expert parallelism for decode. Between them, a KV connector moves each request&#x27;s KV from prefill to decode over RDMA (Mooncake Transfer Engine or MoRI-IO) and re-lays it out when the parallelisms differ. Below it, the connector saves prefixes to and loads them from a prefix pool in the host DRAM of prefill nodes, and optionally of decode nodes (Mooncake Store, LMCache, or MoRI-UMBP with its connector in progress). Both backends are pluggable.</desc>
+<defs><marker id="atomesh-stack-arrow-m" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker><marker id="atomesh-stack-arrow-b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#3568a8"/></marker><marker id="atomesh-stack-arrow-g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#347a4a"/></marker><marker id="atomesh-stack-arrow-a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#9a6b00"/></marker><marker id="atomesh-stack-arrow-r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#b34a43"/></marker><marker id="atomesh-stack-arrow-l" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#73549a"/></marker></defs>
+<style>text{font-family:"Segoe UI",Arial,sans-serif} .mono{font-family:"DejaVu Sans Mono",Menlo,Consolas,monospace}</style>
+<rect width="1200" height="684" rx="18" fill="#f8fafc"/>
+<text x="32.0" y="50.0" font-size="30" font-weight="700" fill="#172033" text-anchor="start">ATOMesh architecture</text>
+<text x="32.0" y="86.0" font-size="25" font-weight="400" fill="#64748b" text-anchor="start">Prefill and decode scale and parallelize separately; the KV connector bridges them.</text>
+<rect x="380.0" y="104.0" width="440.0" height="50.0" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="600.0" y="136.0" font-size="23" font-weight="700" fill="#172033" text-anchor="middle">Coding agents · AgentX sessions</text>
+<path d="M570.0 158.0 L570.0 190.0" fill="none" stroke="#172033" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#atomesh-stack-arrow-m)"/>
+<path d="M630.0 190.0 L630.0 158.0" fill="none" stroke="#172033" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#atomesh-stack-arrow-m)"/>
+<text x="558.0" y="180.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">request</text>
+<text x="642.0" y="180.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">tokens</text>
+<rect x="40.0" y="194.0" width="1120.0" height="66.0" rx="12" fill="#e3e5f3" stroke="#73549a" stroke-width="1.5"/>
+<text x="600.0" y="222.0" font-size="25" font-weight="700" fill="#172033" text-anchor="middle">ATOMesh router</text>
+<text x="600.0" y="250.0" font-size="20" font-weight="400" fill="#172033" text-anchor="middle">picks one prefill and one decode per request · cache-aware routing</text>
+<path d="M210.0 264.0 L210.0 296.0" fill="none" stroke="#172033" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#atomesh-stack-arrow-m)"/>
+<text x="222.0" y="286.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">request</text>
+<path d="M960.0 264.0 L960.0 296.0" fill="none" stroke="#172033" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#atomesh-stack-arrow-m)"/>
+<path d="M1020.0 296.0 L1020.0 264.0" fill="none" stroke="#172033" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#atomesh-stack-arrow-m)"/>
+<text x="948.0" y="286.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">request</text>
+<text x="1032.0" y="286.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">tokens</text>
+<rect x="40.0" y="300.0" width="340.0" height="184.0" rx="14" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="210.0" y="366.0" font-size="25" font-weight="700" fill="#172033" text-anchor="middle">ATOM prefill engines</text>
+<text x="210.0" y="398.0" font-size="20" font-weight="400" fill="#172033" text-anchor="middle">own size and parallelism</text>
+<text x="210.0" y="428.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">e.g. TP · PP · DP attention + EP</text>
+<rect x="820.0" y="300.0" width="340.0" height="184.0" rx="14" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="990.0" y="366.0" font-size="25" font-weight="700" fill="#172033" text-anchor="middle">ATOM decode engines</text>
+<text x="990.0" y="398.0" font-size="20" font-weight="400" fill="#172033" text-anchor="middle">own size and parallelism</text>
+<text x="990.0" y="428.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">e.g. TP · DCP · DP attention + EP</text>
+<rect x="440.0" y="300.0" width="320.0" height="184.0" rx="14" fill="#fff3d6" stroke="#9a6b00" stroke-width="1.5"/>
+<text x="600.0" y="332.0" font-size="24" font-weight="700" fill="#9a6b00" text-anchor="middle">KV connector</text>
+<text x="600.0" y="356.0" font-size="19" font-weight="400" fill="#9a6b00" text-anchor="middle">moves KV, re-lays it out when</text>
+<text x="600.0" y="378.0" font-size="19" font-weight="400" fill="#9a6b00" text-anchor="middle">the parallelisms differ</text>
+<rect x="455.0" y="392.0" width="290.0" height="38.0" rx="8" fill="white" stroke="#6b7280" stroke-width="1.5"/>
+<text x="600.0" y="418.0" font-size="20" font-weight="400" fill="#172033" text-anchor="middle">Mooncake Transfer Engine</text>
+<rect x="455.0" y="438.0" width="290.0" height="38.0" rx="8" fill="white" stroke="#6b7280" stroke-width="1.5"/>
+<text x="600.0" y="464.0" font-size="20" font-weight="400" fill="#172033" text-anchor="middle">MoRI-IO</text>
+<path d="M384.0 392.0 L436.0 392.0" fill="none" stroke="#9a6b00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#atomesh-stack-arrow-a)"/>
+<text x="410.0" y="378.0" font-size="19" font-weight="700" fill="#9a6b00" text-anchor="middle">KV</text>
+<path d="M764.0 392.0 L816.0 392.0" fill="none" stroke="#9a6b00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#atomesh-stack-arrow-a)"/>
+<text x="790.0" y="378.0" font-size="19" font-weight="700" fill="#9a6b00" text-anchor="middle">KV</text>
+<path d="M585.0 488.0 L585.0 524.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#atomesh-stack-arrow-m)"/>
+<path d="M615.0 524.0 L615.0 488.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#atomesh-stack-arrow-m)"/>
+<text x="573.0" y="512.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="end">save</text>
+<text x="627.0" y="512.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">load</text>
+<rect x="40.0" y="528.0" width="1120.0" height="104.0" rx="12" fill="#f1f5f9" stroke="#6b7280" stroke-width="1.5"/>
+<text x="600.0" y="560.0" font-size="23" font-weight="700" fill="#172033" text-anchor="middle">Prefix pool · host DRAM of prefill nodes, optionally of decode nodes</text>
+<rect x="145.0" y="576.0" width="290.0" height="38.0" rx="8" fill="white" stroke="#6b7280" stroke-width="1.5"/>
+<text x="290.0" y="602.0" font-size="20" font-weight="400" fill="#172033" text-anchor="middle">Mooncake Store</text>
+<rect x="455.0" y="576.0" width="290.0" height="38.0" rx="8" fill="white" stroke="#6b7280" stroke-width="1.5"/>
+<text x="600.0" y="602.0" font-size="20" font-weight="400" fill="#172033" text-anchor="middle">LMCache</text>
+<rect x="765.0" y="576.0" width="290.0" height="38.0" rx="8" fill="white" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="910.0" y="602.0" font-size="20" font-weight="400" fill="#172033" text-anchor="middle">MoRI-UMBP</text>
+<text x="32.0" y="660.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">Backends are pluggable; dashed: connector in progress.</text>
+</svg>

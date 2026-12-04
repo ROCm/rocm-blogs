@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="dcp-decode-layer-title dcp-decode-layer-desc">
+<title id="dcp-decode-layer-title">One DCP decode layer: three collectives become one</title>
+<desc id="dcp-decode-layer-desc">Schematic of a GLM-5.2/GLM-5.3 attention layer on a TP4 x DCP4 decode. Before: each GPU computed its own query heads and all-gathered them, attended over its quarter of the KV, all-gathered the log-sum-exp values and reduce-scattered the 512-value latent outputs. After: every GPU computes all query heads itself, applies W_V before the merge so each head ships 256 values, and one all-to-all carries outputs and log-sum-exp values into a fused combine that also quantizes for o_proj.</desc>
+<defs><marker id="dcp-decode-layer-arrow-m" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker><marker id="dcp-decode-layer-arrow-b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#3568a8"/></marker><marker id="dcp-decode-layer-arrow-g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#347a4a"/></marker><marker id="dcp-decode-layer-arrow-a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#9a6b00"/></marker><marker id="dcp-decode-layer-arrow-r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#b34a43"/></marker><marker id="dcp-decode-layer-arrow-l" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#73549a"/></marker></defs>
+<style>text{font-family:"Segoe UI",Arial,sans-serif} .mono{font-family:"DejaVu Sans Mono",Menlo,Consolas,monospace}</style>
+<rect width="1200" height="640" rx="18" fill="#f8fafc"/>
+<text x="32.0" y="50.0" font-size="30" font-weight="700" fill="#172033" text-anchor="start">One DCP decode layer: three collectives become one</text>
+<text x="32.0" y="86.0" font-size="25" font-weight="400" fill="#64748b" text-anchor="start">GLM-5.2/GLM-5.3 on a TP4 × DCP4 decode; each GPU holds a quarter of every context.</text>
+<text x="52.0" y="140.0" font-size="25" font-weight="700" fill="#b34a43" text-anchor="start">Before: DCP as first enabled</text>
+<rect x="52.0" y="158.0" width="120.0" height="64.0" rx="8" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="112.0" y="185.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">q_proj</text>
+<text x="112.0" y="205.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">(16 heads)</text>
+<path d="M174.0 190.0 L188.0 190.0" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#dcp-decode-layer-arrow-m)"/>
+<rect x="192.0" y="164.0" width="130.0" height="52.0" rx="26" fill="#fff3d6" stroke="#9a6b00" stroke-width="1.8"/>
+<text x="257.0" y="195.0" font-size="18" font-weight="700" fill="#9a6b00" text-anchor="middle">all-gather Q</text>
+<path d="M324.0 190.0 L338.0 190.0" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#dcp-decode-layer-arrow-m)"/>
+<rect x="342.0" y="158.0" width="170.0" height="64.0" rx="8" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="427.0" y="185.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">sparse attention</text>
+<text x="427.0" y="205.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">on my quarter</text>
+<path d="M514.0 190.0 L528.0 190.0" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#dcp-decode-layer-arrow-m)"/>
+<rect x="532.0" y="164.0" width="140.0" height="52.0" rx="26" fill="#fff3d6" stroke="#9a6b00" stroke-width="1.8"/>
+<text x="602.0" y="195.0" font-size="18" font-weight="700" fill="#9a6b00" text-anchor="middle">all-gather LSE</text>
+<path d="M674.0 190.0 L688.0 190.0" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#dcp-decode-layer-arrow-m)"/>
+<rect x="692.0" y="164.0" width="190.0" height="52.0" rx="26" fill="#fff3d6" stroke="#9a6b00" stroke-width="1.8"/>
+<text x="787.0" y="185.0" font-size="18" font-weight="700" fill="#9a6b00" text-anchor="middle">reduce-scatter O</text>
+<text x="787.0" y="205.0" font-size="18" font-weight="700" fill="#9a6b00" text-anchor="middle">512 per head</text>
+<path d="M884.0 190.0 L898.0 190.0" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#dcp-decode-layer-arrow-m)"/>
+<rect x="902.0" y="158.0" width="110.0" height="64.0" rx="8" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="957.0" y="185.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">W_V,</text>
+<text x="957.0" y="205.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">o_proj</text>
+<text x="52.0" y="272.0" font-size="25" font-weight="700" fill="#347a4a" text-anchor="start">After: replicate the query, project before the merge, one exchange</text>
+<rect x="52.0" y="290.0" width="140.0" height="64.0" rx="8" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="122.0" y="317.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">q_proj</text>
+<text x="122.0" y="337.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">(all 64 heads)</text>
+<path d="M194.0 322.0 L208.0 322.0" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#dcp-decode-layer-arrow-m)"/>
+<rect x="212.0" y="290.0" width="170.0" height="64.0" rx="8" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="297.0" y="317.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">sparse attention</text>
+<text x="297.0" y="337.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">on my quarter</text>
+<path d="M384.0 322.0 L398.0 322.0" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#dcp-decode-layer-arrow-m)"/>
+<rect x="402.0" y="290.0" width="140.0" height="64.0" rx="8" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="472.0" y="317.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">W_V first:</text>
+<text x="472.0" y="337.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">256 per head</text>
+<path d="M544.0 322.0 L558.0 322.0" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#dcp-decode-layer-arrow-m)"/>
+<rect x="562.0" y="296.0" width="150.0" height="52.0" rx="26" fill="#fff3d6" stroke="#9a6b00" stroke-width="1.8"/>
+<text x="637.0" y="317.0" font-size="18" font-weight="700" fill="#9a6b00" text-anchor="middle">one all-to-all</text>
+<text x="637.0" y="337.0" font-size="18" font-weight="700" fill="#9a6b00" text-anchor="middle">O + LSE</text>
+<path d="M714.0 322.0 L728.0 322.0" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#dcp-decode-layer-arrow-m)"/>
+<rect x="732.0" y="290.0" width="140.0" height="64.0" rx="8" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="802.0" y="317.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">combine + FP8</text>
+<text x="802.0" y="337.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">(fused)</text>
+<path d="M874.0 322.0 L888.0 322.0" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#dcp-decode-layer-arrow-m)"/>
+<rect x="892.0" y="290.0" width="90.0" height="64.0" rx="8" fill="#dbeaf4" stroke="#3568a8" stroke-width="1.5"/>
+<text x="937.0" y="327.0" font-size="18" font-weight="400" fill="#172033" text-anchor="middle">o_proj</text>
+<rect x="52.0" y="392.0" width="1096.0" height="112.0" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="72.0" y="424.0" font-size="22" font-weight="700" fill="#172033" text-anchor="start">Indexer layers (21 of 78) also pick the top-2,048 tokens across the four GPUs:</text>
+<text x="72.0" y="452.0" font-size="20" font-weight="400" fill="#172033" text-anchor="start">each GPU scores its own quarter of the index keys and keeps a local top-2,048; a small, fixed-size</text>
+<text x="72.0" y="478.0" font-size="20" font-weight="400" fill="#172033" text-anchor="start">exchange of candidates gives every GPU the exact global top-2,048. The other 57 layers reuse it.</text>
+<text x="52.0" y="548.0" font-size="24" font-weight="700" fill="#172033" text-anchor="start">Collectives per layer: 3 → 1.   Merge payload per head: 512 → 256 values.</text>
+<text x="32.0" y="616.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">The usual TP all-reduce after o_proj is unchanged and not drawn.</text>
+<text x="32.0" y="593.0" font-size="19" font-weight="400" fill="#64748b" text-anchor="start">Indexer layers also run the candidate exchange in the box.</text>
+</svg>
