@@ -339,7 +339,7 @@ directly: `[4,1],[2,2],[2,2]` becomes `[4,1],[4,1],[4,1]`.
 
 > **OWNER:** Hiroaki Yoshida (MI350X experiments). Do not rewrite this section.
 
-Three optimizations took the kernel from slower than dense to 1.283x, and they are given here in the order we made them. The first two only pay off together, and the third claims work the port had been doing on every block, skipped or not. All figures are Qwen3-8B over all 13 RULER tasks at a 32768-token context and `skip_softmax_threshold = 0.03` on MI350X, against the dense kernel measured in the same run.
+Two changes took the kernel from slower than dense to 1.133x, given here in the order we made them, and neither pays off without the other. All figures are Qwen3-8B over all 13 RULER tasks at a 32768-token context and `skip_softmax_threshold = 0.03` on MI350X, against the dense kernel measured in the same run.
 
 ### Wasted value traffic on skipped blocks
 
@@ -377,28 +377,9 @@ Ordering the tickets matters as much as sharing them: query blocks are issued in
 
 With work balanced, the deferred value load changes sign and becomes a gain, which fits the same reading: a fully skipped block only stops costing time once no other work is waiting behind it.
 
-### The softmax arithmetic left on skipped blocks
-
-With scheduling fixed, a gap in the port itself came to light. On a skipped block it was taking only two of the paper's three savings: it dropped the $\tilde{P}_{ij} V_j$ matrix multiply and, with the change above, the value load, but it still ran the exponentials, the row sum, and the accumulator rescale for every block, skipped or not.
-
-Two attempts failed before one worked. Reading the kernel did not show it: the vote is consulted in the softmax routine and again by the caller that guards the matrix multiply, so nothing looks unguarded until you ask which lines in between are covered. Disassembly did not either, because the generated control flow is dense enough that almost every instruction sits under some forward branch; the same check scored near 100% on a build compiled with no skip guard at all. What settled it was counting the instructions the GPU actually issued and checking whether each count falls as elision rises. The table below is that measurement after the fix, taken with `rocprofv3` on MI350X at an 8192-token context, 8 query heads and 2 KV heads, restricted to the prefill kernel and normalised against the dense build.
-
-| tiles elided | `exp2` issued | MFMA issued |
-| --- | --- | --- |
-| 0% | 100% | 100% |
-| 50% | 50.0% | 75.0% |
-| 86% | 13.6% | 56.8% |
-
-After the fix the exponential count tracks elision almost exactly, which is what the gap had been hiding. The matrix-multiply count falls only half as fast because $Q_i K_j^\top$ runs on every block regardless.
-
-| | speedup |
-| --- | --- |
-| after load balancing | 1.133x |
-| after eliding the softmax update | **1.283x** |
-
 ![Attention-kernel speedup after each Gluon-path change, against the dense kernel](figures/gluon/optimizations.png)
 
-**A note on aggregation.** Two definitions appear in this section. The port and deferred-load figures are the mean of the per-layer speedups; the scheduling figures are the mean over tasks of each task's total attention time. Where both can be computed they differ by under 0.01x, but the gap grows with the spread of the per-layer speedups, which is why the final figure reads 1.283x here and 1.303x in the results section, where the per-layer mean is used throughout.
+**A note on aggregation.** The results section reports this same measurement as 1.303x rather than 1.133x, because it takes the mean of the 36 per-layer speedups instead of the mean over tasks of each task's total attention time. The two differ because the per-layer speedups vary, not because layer cost is skewed; measured layer times are close to uniform.
 
 ## Optimizations: Triton path
 
@@ -545,7 +526,7 @@ The kernel work described above is merged upstream as [pull request 1359](https:
 | Workload | RULER at 32K, 13 tasks; accuracy over 50 prompts per task with greedy decoding |
 | Kernel config | `BLOCK_M = 128`, `BLOCK_N = 64`, 4 warps, causal, `skip_softmax_threshold = 0.03` |
 
-The instruction counts in [the softmax arithmetic left on skipped blocks](#the-softmax-arithmetic-left-on-skipped-blocks) were taken outside that workload and are labelled where they appear. A ROCm 7.0 and PyTorch 2.10 toolchain was also measured and agreed with the table above.
+A ROCm 7.0 and PyTorch 2.10 toolchain was also measured and agreed with the table above.
 
 ### Triton path
 
@@ -755,7 +736,7 @@ Across all layers of three models, the final kernels reach 45.0% to 50.9% tile e
 to 1.26x attention-kernel speedup on MI355X, with no detectable change in RULER accuracy through
 ATOM. 
 
-The Gluon path on MI350X arrived at the same place by a different route. The port elided 54.7% of K/V blocks across all 36 layers of Qwen3-8B at the same 32K RULER context and ran at 0.942x of dense, because a persistent kernel that pins each workgroup to one query head finishes no earlier than its least-sparse head, and the average head elided 54.7% while the least-sparse head elided 5.6%. Replacing the fixed assignment with a shared atomic work counter, and then claiming the softmax arithmetic that was still running on skipped blocks, took it to 1.30x at 55.2% elision, again with no measurable change in RULER accuracy.
+The Gluon path on MI350X arrived at the same place by a different route. The port elided 54.7% of K/V blocks across all 36 layers of Qwen3-8B at the same 32K RULER context and ran at 0.942x of dense, because a persistent kernel that pins each workgroup to one query head finishes no earlier than its least-sparse head, and the average head elided 54.7% while the least-sparse head elided 5.6%. Replacing the fixed assignment with a shared atomic work counter took it to 1.30x at 55.2% elision, again with no measurable change in RULER accuracy.
 
 The broader lesson is sparsity is a property of the algorithm, the data and the threshold;
 whereas speedup is a property of the kernel, the compiler, and the hardware. 

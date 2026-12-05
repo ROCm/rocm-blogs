@@ -534,17 +534,20 @@ def fig_gluon_head_imbalance():
 def fig_gluon_optimizations():
     """What each Gluon-path change was worth.
 
-    Transcribed from the BLASST Sync decks of 2026-08-25 and 2026-09-08
-    (Qwen3-8B, ctx=32768, threshold=0.03, MI350X, 13 RULER tasks, aggregated
-    over the total attention time of the 36 layers).
+    Transcribed from the BLASST Sync deck of 2026-08-25 (Qwen3-8B,
+    ctx=32768, threshold=0.03, MI350X, 13 RULER tasks). The fifth bar from
+    an earlier version of this figure, attributing a speedup to eliding the
+    softmax update, was removed: that omission was a bug in the initial
+    port rather than a deliberate optimization, so a correct port already
+    includes it and the only real changes here are the value-load deferral
+    and the scheduling fix.
     """
     labels = ["port of the skip rule",
               "+ deferred value load",
               "+ static head rotation",
-              "+ shared atomic counter",
-              "+ softmax update elided"]
-    vals = [0.980, 0.942, 1.052, 1.133, 1.283]
-    cols = [GREY, RED, GOLD, TEAL, TEAL]
+              "+ shared atomic counter"]
+    vals = [0.980, 0.942, 1.052, 1.133]
+    cols = [GREY, RED, GOLD, TEAL]
 
     fig, ax = plt.subplots(figsize=(8.0, 3.8))
     y = np.arange(len(labels))[::-1]
@@ -556,16 +559,16 @@ def fig_gluon_optimizations():
                     textcoords="offset points", va="center", color=DARK)
     ax.set_yticks(y, labels, fontsize=9)
     ax.set_xlabel("attention-kernel speedup over dense")
-    ax.set_xlim(0, 1.42)
+    ax.set_xlim(0, 1.25)
     ax.xaxis.grid(True, zorder=0)
     ax.set_axisbelow(True)
     ax.set_title("Attention-kernel speedup after each change", fontsize=11)
     fig.text(0.5, -0.115,
              "MI350X, Qwen3-8B, RULER 32K, skip_softmax_threshold=0.03, "
-             "54.7% to 55.2% mean tile elision throughout.\nThe first two bars "
-             "are the mean of the per-layer speedups; the last three are the "
-             "mean over tasks of each task's total attention time.\nThe two "
-             "definitions differ by under 0.01x where both can be computed.",
+             "54.7% mean tile elision throughout.\nThe first two bars are the "
+             "mean of the per-layer speedups; the last two are the mean over "
+             "tasks of each task's total attention time.\nThe two definitions "
+             "differ by under 0.01x where both can be computed.",
              ha="center", fontsize=8.5, color="#666666")
     save(fig, "gluon/optimizations.png")
 
