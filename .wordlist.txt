@@ -902,7 +902,6 @@ MERCHANTABILITY
 Meta's
 MFMA
 mHC
-MI308X
 microarchitecture
 Microservice
 Microservices
