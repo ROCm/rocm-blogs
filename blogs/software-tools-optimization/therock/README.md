@@ -173,7 +173,7 @@ source .rockenv/bin/activate
 
 Next, you need to find the appropriate build target for your GPU
 (see [therock_amdgpu_targets.cmake](https://github.com/ROCm/TheRock/blob/main/cmake/therock_amdgpu_targets.cmake) and the [nightly releases](https://github.com/ROCm/TheRock/blob/main/RELEASES.md)
-instructions). For example, on MI308, MI300X, and MI300A, you would use `gfx94X-dcgpu`.
+instructions). For example, on MI300X and MI300A, you would use `gfx94X-dcgpu`.
 
 You can now install ROCm in this environment using one pip install command:
 
