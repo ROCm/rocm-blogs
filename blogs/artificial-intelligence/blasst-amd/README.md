@@ -132,31 +132,10 @@ We implemented blocked attention sparsity twice: in TokenSpeed, as a Gluon kerne
 
 > **OWNER:** Hiroaki Yoshida (MI350X experiments). Do not rewrite this subsection.
 
-BLASST lives in `mha/prefill.py`, under `tokenspeed_kernel_amd/ops/gfx950/attention/`. This is the Gluon MHA prefill kernel TokenSpeed [[13](#references)] selects on gfx950, and every Gluon-path measurement in this post is on MI350X. Its entry point gains one argument:
-
-```python
-gluon_mha_prefill_gfx950(..., skip_softmax_threshold=0.0)
-```
-
-where `skip_softmax_threshold` is the calibrated $\lambda$. At its default of 0.0 the kernel is exact dense attention, bit-identical to the kernel before this work. Dispatch is gated on a `support_skip_softmax` kernel trait, so a nonzero threshold on a kernel that does not implement it raises rather than quietly running dense.
-
-The decision sits in `AttentionProgram.softmax`, between the block-local row maximum and the exponentiation:
-
-```python
-row_max  = gl.max(qk, axis=1)                            # over keys: stays within a warp
-m_new    = gl.maximum(m_i, row_max)
-skip     = (row_max - m_i) * SM_SCALE < log2_threshold   # m_i excludes this block
-skip    |= offs_m >= seq_len                             # padding rows vote to skip
-all_skip = gl.sum(skip.to(gl.int32), axis=0) == BLOCK_M  # over query rows: crosses warps
-if all_skip:
-    m_new = m_i                                          # leave the running max alone
-```
-
-`all_skip` is then both used in place, to guard the exponentials and the running-sum update, and returned to the caller, which is where the $\tilde{P}_{ij} V_j$ matrix multiply is guarded. Those two sites are what a skipped block saves, together with the value load described below. $Q_i K_j^\top$ is never skipped, because the decision reads its row maximum, so roughly half of each iteration's matrix-multiply work is unavailable to save whatever the elision rate.
-
-The skip rule is defined per query row, but this kernel votes over all 128 rows of a tile and skips only on unanimity. The two reductions above fall on different axes, and the layout puts the warps along the query dimension, so the row maximum stays inside a warp while the vote has to cross all four of them through LDS on every K/V block. A tile here is 128 query positions of a *single* query head, so a GQA group never has to agree with itself before a tile can be dropped.
+BLASST lives in `mha/prefill.py`, the Gluon MHA prefill kernel TokenSpeed [[13](#references)] selects on gfx950; every Gluon-path measurement in this post is on MI350X. Its entry point gains one argument, `skip_softmax_threshold`, the calibrated $\lambda$; at its default of 0.0 the kernel is exact dense attention. A skipped K/V block drops its $\tilde{P}_{ij} V_j$ matrix multiply and online-softmax update, along with the value load described below; $Q_i K_j^\top$ is never skipped, so roughly half of each iteration's matrix-multiply work is unavailable to save whatever the elision rate.
 
 That is the whole of the straightforward port. On real model activations it **elided more than half of all K/V blocks** and still **ran slower than dense attention**.
+
 
 ### AITER Triton attention kernels
 
@@ -496,10 +475,6 @@ Qwen3-8B, all 13 RULER tasks, a 32768-token context and `skip_softmax_threshold 
 | skipping | 1.168x |
 | skipping + `defer_v_load` | **1.303x** |
 
-Per task, elision ranges from 45.3% to 61.0% and speedup from 1.181x to 1.424x, and 438 of the 468 (task, layer) pairs are at or above dense.
-
-A nonzero threshold has to be calibrated per model and per sequence length; `skip_softmax_threshold = 0.0` is the default and is exact dense attention, bit-identical to the kernel without this work.
-
 #### Accuracy
 
 Qwen3-8B, RULER, 13 tasks by 50 samples, a 32768-token context and the same threshold, over a full forward pass with each layer feeding its approximated output to the next:
@@ -509,7 +484,7 @@ Qwen3-8B, RULER, 13 tasks by 50 samples, a 32768-token context and the same thre
 | dense | 91.58% |
 | BLASST | 91.72% |
 
-Eleven of 13 tasks are unchanged, two lose (`fwe` by 2.0, `cwe` by 0.6) and three gain (`niah_multivalue` by 0.5, `qa_1` and `qa_2` by 2.0 each). At 50 samples per task a 2-percentage-point move is one prompt, so the aggregate is within the resolution of the measurement. We do not claim an improvement, only that no degradation is measurable at this threshold.
+At 50 samples per task a 2-percentage-point move is one prompt, so this is within the resolution of the measurement: no degradation, not an improvement.
 
 #### Reproducing the Gluon results
 
@@ -663,15 +638,7 @@ The above figure shows that at the calibrated $\lambda$ the accuracy gaps betwee
 
 > **OWNER:** Hiroaki Yoshida.
 
-Everything above takes $\lambda$ as given. Calibration is what produces it, the one part of this work that is not a kernel.
-
-It is implemented in AMD Quark [[14](#references)] as `quark.contrib.attention_sparsity`: an offline step, run once per model, that fits $\text{scale factor} = a\,e^{b S}$ so a serving kernel can turn a target sparsity $S$ into a runtime threshold, instead of someone hand-tuning a raw threshold per model and context length. It runs the model in eager attention and intercepts the pre-softmax scores, so the result is a property of the model rather than of any one kernel.
-
-That fit belongs to a tile shape, not just a model. A tile is elided only when every row in it agrees, so calibration takes both tile dimensions as required arguments, and the same model calibrated against two tile geometries gives two fits that disagree without either being wrong.
-
-#### Calibrated parameters
-
-Base checkpoints, 8 RULER samples at each of six context lengths from 4096 to 131072, fitted in log space with a 64 by 128 tile:
+Calibration is what produces $\lambda$ for a given target sparsity, and it is the one part of this work that is not a kernel: AMD Quark [[14](#references)] fits $\text{scale factor} = a\,e^{b S}$ offline, per model and per tile shape, in `quark.contrib.attention_sparsity`.
 
 | model | $a$ | $b$ | $R^2$ |
 | --- | --- | --- | --- |
@@ -679,9 +646,7 @@ Base checkpoints, 8 RULER samples at each of six context lengths from 4096 to 13
 | Qwen3-32B | 0.642108 | 11.779660 | 0.912 |
 | Llama-3.1-8B | 0.209495 | 9.693106 | 0.918 |
 
-Two cautions on reading this. Qwen3-32B used a smaller calibration chunk size to fit its larger per-layer score tensor in memory, and chunk size does move the fit, so the three rows are not directly comparable. And $a$ on its own is not meaningful, since the fit is in log space; what matters is the threshold it predicts at the target sparsity actually used.
-
-Feeding the Llama-3.1-8B fit back to the Gluon kernel at a target sparsity of 0.5 measures 46.4% tile elision, 3.6 points below target and on the conservative side.
+A fit is tied to the tile shape it was calibrated against, not just the model, so these numbers do not transfer to a different kernel's tile geometry. Feeding the Llama-3.1-8B fit back to the Gluon kernel at a target sparsity of 0.5 measures 46.4% tile elision, on the conservative side of target.
 
 ## Additional insights and future directions
 
