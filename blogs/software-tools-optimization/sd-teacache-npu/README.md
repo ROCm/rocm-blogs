@@ -367,6 +367,10 @@ As a next step, we plan to integrate TeaCache into the Ryzen AI pipeline.
 
 To explore related AMD work, read about [accelerating Diffusers and xDiT image generation with MXFP4 using AMD Quark](https://rocm.blogs.amd.com/artificial-intelligence/quark-xdit/README.html), [running Stable Diffusion with ONNX Runtime on AMD GPUs](https://rocm.blogs.amd.com/artificial-intelligence/stable-diffusion-onnx-runtime/README.html), and [local image and video generation with ComfyUI on Windows using AMD Ryzen AI Max+](https://rocm.blogs.amd.com/artificial-intelligence/comfyui-windows/README.html).
 
+## Acknowledgements
+
+We thank Mark Nutter and Madhu Srinivasan for the early conversations on caching in diffusion models.
+
 (teacache-extra-prompts)=
 
 ## Appendix A: Additional Prompt Results
