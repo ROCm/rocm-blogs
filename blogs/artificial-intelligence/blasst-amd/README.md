@@ -663,17 +663,15 @@ The above figure shows that at the calibrated $\lambda$ the accuracy gaps betwee
 
 > **OWNER:** Hiroaki Yoshida.
 
-Everything above takes $\lambda$ as given. Calibration is what produces it, and it is the one part of this work that is not a kernel.
+Everything above takes $\lambda$ as given. Calibration is what produces it, the one part of this work that is not a kernel.
 
-It is implemented in AMD Quark [[14](#references)] as `quark.contrib.attention_sparsity`, an offline step that fits per-model, per-phase coefficients for $\text{scale factor} = a\,e^{b S}$ so that a serving kernel can be given a human-meaningful target sparsity $S$ and derive its own runtime threshold, instead of someone hand-tuning a raw threshold per model and per context length.
+It is implemented in AMD Quark [[14](#references)] as `quark.contrib.attention_sparsity`: an offline step, run once per model, that fits $\text{scale factor} = a\,e^{b S}$ so a serving kernel can turn a target sparsity $S$ into a runtime threshold, instead of someone hand-tuning a raw threshold per model and context length. It runs the model in eager attention and intercepts the pre-softmax scores, so the result is a property of the model rather than of any one kernel.
 
-It deliberately does not run a production kernel. It puts the model in eager attention and wraps `forward` on attention-named modules only, patching `F.softmax` for the scope of that module's own call, so that an MoE router's gating softmax is never mistaken for attention. The BLASST skip rule is then evaluated on the intercepted pre-softmax scores in pure PyTorch across a sweep of candidate thresholds. No queries, keys or values are captured. Calibration therefore runs at eager speed, but the result is a property of the model rather than of any one kernel, and the fitted coefficients are written into the checkpoint's `config.json` in a form structurally compatible with NVIDIA Model Optimizer's own schema.
-
-Because a tile is elided only when every row in it agrees, the fit belongs to a tile shape. Both tile dimensions are required arguments with no default, since a plausible-looking default would under-count the elision lost to tile granularity while still producing a fit whose $R^2$ looks healthy. A fitted pair therefore belongs to a kernel, not to a model alone. Two calibrations of the same model against different tile geometries will disagree, and neither is wrong; coefficients quoted without the geometry they were fitted for are what make them look inconsistent.
+That fit belongs to a tile shape, not just a model. A tile is elided only when every row in it agrees, so calibration takes both tile dimensions as required arguments, and the same model calibrated against two tile geometries gives two fits that disagree without either being wrong.
 
 #### Calibrated parameters
 
-Base checkpoints, 8 RULER samples at each of six context lengths from 4096 to 131072, round-robined across all 13 tasks independently at each bin, fitted in log space with a 64 by 128 tile:
+Base checkpoints, 8 RULER samples at each of six context lengths from 4096 to 131072, fitted in log space with a 64 by 128 tile:
 
 | model | $a$ | $b$ | $R^2$ |
 | --- | --- | --- | --- |
@@ -681,9 +679,9 @@ Base checkpoints, 8 RULER samples at each of six context lengths from 4096 to 13
 | Qwen3-32B | 0.642108 | 11.779660 | 0.912 |
 | Llama-3.1-8B | 0.209495 | 9.693106 | 0.918 |
 
-Two cautions on reading a table like this. The rows are not strictly comparable, because Qwen3-32B needed a smaller calibration chunk size to fit its larger per-layer score tensor in memory at the longest context, and chunk size does move the fit. And $a$ on its own is not interpretable, because the fit is in log space: for that model the chunk-size difference shifts $a$ by about 20% but changes the runtime threshold predicted at the production target of 0.5 by only 1.3%. What matters is always the threshold predicted at the target sparsity actually used.
+Two cautions on reading this. Qwen3-32B used a smaller calibration chunk size to fit its larger per-layer score tensor in memory, and chunk size does move the fit, so the three rows are not directly comparable. And $a$ on its own is not meaningful, since the fit is in log space; what matters is the threshold it predicts at the target sparsity actually used.
 
-Feeding the Llama-3.1-8B fit back to the Gluon prefill kernel in this post, at a target sparsity of 0.5 and a 32768-token context, the kernel reports 46.4% measured tile elision, 3.6 percentage points below the target and so on the conservative side of it.
+Feeding the Llama-3.1-8B fit back to the Gluon kernel at a target sparsity of 0.5 measures 46.4% tile elision, 3.6 points below target and on the conservative side.
 
 ## Additional insights and future directions
 
