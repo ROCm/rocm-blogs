@@ -524,8 +524,8 @@ def fig_gluon_head_imbalance():
 
     fig.text(0.5, -0.07,
              "MI350X, Qwen3-8B, RULER 32K, skip_softmax_threshold=0.03, "
-             "36 layers x 32 query heads.\nAcross all 13 tasks the average "
-             "head elides 54.7% and the least-sparse head 5.6%.",
+             "36 layers x 32 query heads.\nAcross all 13 tasks the "
+             "least-sparse head elides 5.6%, about a tenth of the average.",
              ha="center", fontsize=8.5, color="#666666")
     save(fig, "gluon/head-imbalance.png")
 
@@ -534,17 +534,26 @@ def fig_gluon_head_imbalance():
 def fig_gluon_optimizations():
     """What each Gluon-path change was worth.
 
-    Transcribed from the BLASST Sync decks of 2026-08-25 and 2026-09-08
-    (Qwen3-8B, ctx=32768, threshold=0.03, MI350X, 13 RULER tasks, aggregated
-    over the total attention time of the 36 layers).
+    From one run of one kernel revision (Qwen3-8B, ctx=32768,
+    threshold=0.03, MI350X, 13 RULER tasks), measured by driving the kernel
+    directly so the schedule can be set independently of the threshold,
+    which the shipped entry point ties together. Earlier versions of this
+    figure took the pinned-schedule bars from a kernel that still had the
+    softmax-update bug and the per-row vote rule, and the counter bar from
+    a later one, so the bars were not comparable.
+
+    A static-head-rotation bar was dropped with those: rotation is not in
+    the shipped kernel and cannot be measured alongside the rest.
+
+    Bars run counter-then-defer, which is not development order. Deferring
+    first costs time (1.026x -> 1.004x, measured) because its gain lands on
+    heads that are already idle, so the useful ordering is the one shown.
     """
     labels = ["port of the skip rule",
-              "+ deferred value load",
-              "+ static head rotation",
               "+ shared atomic counter",
-              "+ softmax update elided"]
-    vals = [0.980, 0.942, 1.052, 1.133, 1.283]
-    cols = [GREY, RED, GOLD, TEAL, TEAL]
+              "+ deferred value load"]
+    vals = [1.026, 1.159, 1.275]
+    cols = [GREY, TEAL, RED]
 
     fig, ax = plt.subplots(figsize=(8.0, 3.8))
     y = np.arange(len(labels))[::-1]
@@ -556,16 +565,15 @@ def fig_gluon_optimizations():
                     textcoords="offset points", va="center", color=DARK)
     ax.set_yticks(y, labels, fontsize=9)
     ax.set_xlabel("attention-kernel speedup over dense")
-    ax.set_xlim(0, 1.42)
+    ax.set_xlim(0, 1.40)
     ax.xaxis.grid(True, zorder=0)
     ax.set_axisbelow(True)
     ax.set_title("Attention-kernel speedup after each change", fontsize=11)
-    fig.text(0.5, -0.115,
+    fig.text(0.5, -0.10,
              "MI350X, Qwen3-8B, RULER 32K, skip_softmax_threshold=0.03, "
-             "54.7% to 55.2% mean tile elision throughout.\nThe first two bars "
-             "are the mean of the per-layer speedups; the last three are the "
-             "mean over tasks of each task's total attention time.\nThe two "
-             "definitions differ by under 0.01x where both can be computed.",
+             "55.2% mean tile elision throughout.\nAll three bars are one run "
+             "of one kernel: attention-kernel time summed over layers, "
+             "against dense measured in the same run.",
              ha="center", fontsize=8.5, color="#666666")
     save(fig, "gluon/optimizations.png")
 
