@@ -1028,8 +1028,6 @@ the tooling:
   which walk through tuning a problem size with
   [hipblaslt-bench](https://rocm.docs.amd.com/projects/hipBLASLt/en/latest/conceptual/hipblaslt-clients.html#hipblaslt-bench)
   and applying the result at runtime.
-- [hipBLASLt Online GEMM Tuning](https://rocm.blogs.amd.com/artificial-intelligence/hipblaslt_online_tuning/README.html),
-  for tuning from inside a running framework.
 
 ## Summary
 

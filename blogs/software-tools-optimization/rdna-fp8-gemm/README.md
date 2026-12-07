@@ -318,11 +318,10 @@ LDS — become the binding constraint sooner as tile area grows.
 The parameters tuned by hand here — tile shape, K depth, wave grid — are the same parameters
 hipBLASLt sweeps across shapes, data types, and architectures. The FP8 data type adds a
 dimension to that sweep: tile configurations ruled out at FP16 by the LDS budget are candidates
-at FP8. These posts cover the tooling for offline and online tuning:
+at FP8. These posts cover the tooling for offline tuning:
 
 - [GEMM Tuning within hipBLASLt - Part 1](https://rocm.blogs.amd.com/software-tools-optimization/hipblaslt-offline-tuning-part1/README.html)
   and [Part 2](https://rocm.blogs.amd.com/software-tools-optimization/hipblaslt-offline-tuning-part2/README.html)
-- [hipBLASLt Online GEMM Tuning](https://rocm.blogs.amd.com/artificial-intelligence/hipblaslt_online_tuning/README.html)
 
 ## Summary
 
