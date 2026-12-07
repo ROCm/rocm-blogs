@@ -17,6 +17,8 @@ AAC
 Aarti
 Abbeel
 ABI
+Tapani
+Toivonen
 Accordo
 accross
 accuracies
