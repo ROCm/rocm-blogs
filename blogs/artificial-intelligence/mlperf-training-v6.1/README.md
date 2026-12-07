@@ -312,13 +312,12 @@ Blackwell-generation data exists at these scales for a direct comparison. At
 ![Competitive comparison - DLRMv4.](images/training6.1_slide10.png)
 
 One note on the DLRMv4 result: additional throughput improvements narrowly missed
-the submission deadline. These raise MI355X throughput by ~15%, which
-would have cut the 8-GPU training time from 18.95 minutes to 16.84
-minutes (unofficial result, not verified by MLCommons). At this scale, the only NVIDIA submission is on the next-generation Vera
+the submission deadline. These raise 8 GPU training throughput by ~15% and decrease training time by about the same factor.
+The only NVIDIA submission at this scale is on the next-generation Vera
 Rubin system; against it, these fully optimized results trail by just
 25% - a minor gap across hardware generations. More details are given in the figure below:
 
-![Competitive comparison - DLRMv4.](images/training6.1_dlrm_unofficial.png)
+![Competitive comparison - DLRMv4.](images/training6.1_dlrm_unofficial2.png)
 
 ### Partner and Ecosystem Submissions
 
