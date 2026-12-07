@@ -51,7 +51,7 @@ SOFTWARE.
 
 Optimizing GPU kernels is a formidable task, traditionally requiring deep domain expertise and hours of manual tuning. At AMD, we are expanding our [GEAK: Generating Efficient AI-centric GPU Kernels](https://rocm.blogs.amd.com/software-tools-optimization/triton-kernel-ai/README.html) family to automate this entire workflow, from initial code generation to deep performance optimization.
 
-In this blog, we will discuss GEAK-OptimAgentv2 and GEAK-OpenEvolve AI agents for generating [Triton](https://triton-lang.org/main/index.html) [[7]](#ref7) kernels optimized for AMD Instinct™ GPUs. These two new specialized systems that leverage hardware-aware feedback and large-scale evolutionary search to generate and refine high-performance Triton kernels, helping to improve the efficiency of training and inference of AI models. For HIP kernel optimization, check out our companion blog [GEAK-HIP: Expanding GEAK to HIP Code Optimization](https://rocm.blogs.amd.com/software-tools-optimization/geak-hip-optimizations/README.html), which extends the GEAK family to native HIP code generation.
+In this blog, we will discuss GEAK-OptimAgentv2 and GEAK-OpenEvolve AI agents for generating [Triton](https://triton-lang.org/main/index.html) [[7]](#ref7) kernels optimized for AMD Instinct™ GPUs. These two new specialized systems that leverage hardware-aware feedback and large-scale evolutionary search to generate and refine high-performance Triton kernels, helping to improve the efficiency of training and inference of AI models.
 
 ## Key Takeaways
 
@@ -732,8 +732,6 @@ The GEAK-Triton v2 family represents a leap forward in AI-driven GPU kernel opti
 
 These results validate our hypothesis that combining AI-driven code generation with hardware awareness and large-scale evolutionary exploration can facilitate the development of high-performance GPU kernels, which have traditionally required extensive manual expertise. By fully open-sourcing both agents and their corresponding code, we aim to accelerate innovation in GPU kernel development across the community. We invite developers, researchers, and AI practitioners to explore GEAK-OptimAgentv2 and GEAK-OpenEvolve, contribute improvements, and help push the frontiers of what's possible in automated performance optimization for AMD Instinct™ GPUs and beyond.
 
-For developers working with native HIP kernels, we also recommend exploring our companion blog [GEAK-HIP: Expanding GEAK to HIP Code Optimization](https://rocm.blogs.amd.com/software-tools-optimization/geak-hip-optimizations/README.html), which applies similar AI-driven optimization techniques to HIP code generation and optimization.
-
 ## References
 
 <a id="ref1"></a>[1] [GEAK: Introducing Triton Kernel AI Agent & Evaluation Benchmarks — ROCm Blogs](https://rocm.blogs.amd.com/software-tools-optimization/triton-kernel-ai/README.html)
@@ -781,6 +779,10 @@ All performance benchmarks were conducted using the following hardware and softw
 | **Python** | 3.12+ |
 | **PyTorch** | 2.4+ (ROCm) |
 | **Triton** | 3.3.0 |
+
+```{update} Dec 07, 2026
+Removed references and links to a blog post that is no longer available.
+```
 
 ## Disclaimers
 
