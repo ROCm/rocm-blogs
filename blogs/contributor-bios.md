@@ -27,6 +27,12 @@ Senior Technical Product Manager at AMD
 Senior Member of Technical Staff at AMD
 :::
 
+:::{grid-item-card} [Alexander Weinrauch](./authors/alexander-weinrauch.md)
+:padding: 1
+
+Member of Technical Staff at AMD
+:::
+
 :::{grid-item-card} [Anshu Raina](./authors/anshu-raina.md)
 :padding: 1
 

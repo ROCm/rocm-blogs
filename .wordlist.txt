@@ -3468,6 +3468,14 @@ Hq
 ultraquant
 UltraQuant's
 Upstreaming
+ultraquant
+Gluon's
+SEs
+descriptor's
+multicast's
+operand's
+preallocated
+Weinrauch
 Hai
 HiCache
 HyperLoom
