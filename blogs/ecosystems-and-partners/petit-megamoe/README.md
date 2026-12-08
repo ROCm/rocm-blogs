@@ -53,16 +53,16 @@ Expert parallelism distributes a Mixture-of-Experts (MoE) model across GPUs, but
 
 Petit MegaMoE addresses this problem on AMD Instinct™ GPUs by designing the communication and compute paths together. Developed by CausalFlow.ai, it combines a linear peer-memory layout, direct xGMI transfers, fine-grained synchronization, and persistent GPU workers. These choices connect the capabilities of AMD CDNA™ 4 to the small, irregular expert workloads encountered during inference.
 
-In this blog, you will explore how Petit MegaMoE uses AMD CDNA 4 memory access and peer communication, compare its performance across token counts, and evaluate graph execution and output-projection tuning in vLLM. Use these measurements and their limitations to choose a backend for your workload and decide which kernel optimizations merit serving validation.
+In this blog, you will explore how Petit MegaMoE uses AMD CDNA 4 memory access and peer communication, trace its latency across token counts, and evaluate graph execution and output-projection tuning in vLLM. Use these measurements to decide which kernel changes merit testing in serving.
 
-On an eight-GPU MI350X system, the local records show kernel and framework-integration gains for DeepSeek V4 Pro:
+The table summarizes local MoE latency and serving measurements for DeepSeek V4 Pro workloads on eight MI350X GPUs.
 
-| Optimization | Measured result | Workload and comparison |
+| Measurement | Result | Workload |
 | --- | --- | --- |
-| Petit MegaMoE backend | **1.69× AITER and 1.23× FlyDSL** | Equal-work throughput at 1,024 tokens per rank |
+| Petit A4W4 full-call latency | **0.915 ms** | 1,024 tokens per rank, eight MI350X GPUs, uniform routing, BF16 input and output |
 | Graph execution configuration | **36.0% lower time per output token** | Three paired restarts at concurrency 128, comparing two configurations of the same Petit build |
 
-Each row has its own reference configuration.[^results] Together, the experiments show why MoE optimization needs to connect GPU data movement, expert execution, and framework scheduling. The following sections explain the design, examine the full performance curves, and show why a kernel improvement should still be evaluated in serving.
+The first row measures a single MoE call. The second measures the effect of a graph-execution setting during serving.[^results] The following sections trace Petit's data path, show how latency changes with token count, and examine which kernel improvements carry over to serving.
 
 The original architecture and published results are described in CausalFlow's [Petit MegaMoE engineering article](https://www.causalflow.ai/blogs/2026-09-engineering-efficient-multi-gpu-moe-kernels-amd/). This article extends that discussion with the available local measurements.
 
@@ -148,56 +148,56 @@ At 256 tokens per rank, that is only 32 assignments per expert; at 512, it is 64
 
 ## Performance Across Token Counts and Serving Concurrency
 
-The original article compares Petit with vLLM 0.27.1/AITER and FlyDSL MegaMoE using EP8 and uniform routing. Serving uses DeepSeek V4 Pro over all 1,319 GSM8K questions. FlyDSL participates in the microbenchmark comparison only.
+CausalFlow evaluated Petit with expert parallelism across eight GPUs (EP8). Its microbenchmark uses uniform routing, while its serving benchmark runs DeepSeek V4 Pro on all 1,319 GSM8K questions.
 
-### Three-Backend Microbenchmarks
+### MoE Latency and Throughput Across Token Counts
 
-Figure 4 compares CausalFlow's published effective throughput for Petit, AITER, and FlyDSL across token counts. Use this curve to identify where each backend performs best in the source experiment.
+Figure 4 shows Petit's effective throughput as the number of tokens per rank increases in CausalFlow's published microbenchmark.
 
-![Original three-backend effective throughput](images/petit-megamoe-source-microbenchmark.png)
+![Published Petit effective throughput across eight token counts](images/petit-megamoe-source-microbenchmark.png)
 
-*Figure 4. Effective throughput for Petit, AITER, and FlyDSL, redrawn with permission from [CausalFlow's published benchmark](https://www.causalflow.ai/blogs/2026-09-engineering-efficient-multi-gpu-moe-kernels-amd/). Values were estimated from the original SVG and retain the source's FLOP convention.*
+*Figure 4. Effective throughput for Petit, redrawn with permission from [CausalFlow's published benchmark](https://www.causalflow.ai/blogs/2026-09-engineering-efficient-multi-gpu-moe-kernels-amd/). Values were estimated from the original SVG and retain the source's FLOP convention.*
 
-The original curve shows where the design pays off. Petit matches AITER at 16 and 32 tokens per rank and exceeds it at the other measured sizes, reaching nearly **1.5× AITER** at 1,024 tokens per rank. FlyDSL is faster at 16–128 tokens per rank; Petit leads it from 256 onward.
+In the published curve, Petit reaches approximately 420 effective TFLOPS at 256 tokens per rank and 840 at 1,024.
 
-The final local comparison covers the same eight token counts and all three backends. Petit uses the median of three independent, idle-system sweeps from a fresh Clang 24 build; AITER and FlyDSL use the retained local baselines for the same workload shapes. Figure 5 shows both absolute full-path latency and equal-work latency ratios.
+Figure 5 shows the elapsed time for a complete Petit MoE call at the same eight token counts. Each call starts with BF16 hidden states, uses 4-bit activations and weights (A4W4) for expert computation, and returns a combined BF16 output. The timing includes routing, communication, and expert computation.
 
-![Final local three-backend latency and speedup](images/petit-megamoe-clang24-microbenchmark.png)
+![Local Petit A4W4 full-call latency across eight token counts](images/petit-megamoe-clang24-microbenchmark.png)
 
-*Figure 5. Final local three-backend comparison. Petit points are medians of three idle-system Clang 24 sweeps; AITER and FlyDSL are retained baselines at the same shapes. Lower latency is better at left; values above 1 favor Petit at right.*
+*Figure 5. Local Petit A4W4 latency from BF16 input to combined BF16 output. Each point is the median of three independent sweeps on an idle system using the same Clang 24 build.*
 
-| Tokens per rank | Petit ms | AITER ms | FlyDSL ms | AITER / Petit | FlyDSL / Petit |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 0.273 | 0.341 | 0.298 | 1.25× | 1.09× |
-| 16 | 0.360 | 0.410 | 0.445 | 1.14× | 1.23× |
-| 32 | 0.381 | 0.450 | 0.386 | 1.18× | 1.01× |
-| 64 | 0.390 | 0.500 | 0.402 | 1.28× | 1.03× |
-| 128 | 0.406 | 0.568 | 0.495 | 1.40× | 1.22× |
-| 256 | 0.461 | 0.714 | 0.602 | 1.55× | **1.31×** |
-| 512 | 0.649 | 0.968 | 0.737 | 1.49× | 1.13× |
-| 1,024 | **0.915** | 1.550 | 1.128 | **1.69×** | **1.23×** |
+| Tokens per rank | Median Petit A4W4 latency (ms) |
+| ---: | ---: |
+| 8 | 0.273 |
+| 16 | 0.360 |
+| 32 | 0.381 |
+| 64 | 0.390 |
+| 128 | 0.406 |
+| 256 | 0.461 |
+| 512 | 0.649 |
+| 1,024 | **0.915** |
 
-Petit is faster than AITER at all eight token counts, ranging from 1.14× at 16 tokens per rank to 1.69× at 1,024. It also leads FlyDSL at all eight points; the margin is narrow at 32 and 64 tokens per rank and reaches 1.31× at 256. These ratios compare equal work and therefore invert the latency ratio: a value above 1 favors Petit. Across the three Clang 24 sweeps, the full min–max spread is 0.26–4.76 μs depending on token count.
+Median full-call latency ranges from 0.273 ms at 8 tokens per rank to 0.915 ms at 1,024. The spread between the fastest and slowest sweep at a given token count ranges from 0.26 to 4.76 μs.
 
 ### End-to-End Serving
 
-Time per output token (TPOT) measures the average decode interval after the first token. Lower TPOT means a faster output stream. Figure 6 redraws CausalFlow's published DeepSeek V4 Pro serving result across five concurrency levels.
+Time per output token (TPOT) measures the average decode interval after the first token. Figure 6 shows how that interval changes with serving concurrency for Petit running DeepSeek V4 Pro.
 
-![Serving latency across five concurrency levels](images/petit-megamoe-source-serving.png)
+![Published Petit time per output token at five serving concurrency levels](images/petit-megamoe-source-serving.png)
 
-*Figure 6. DeepSeek V4 Pro serving results on GSM8K with EP8, redrawn with permission from [CausalFlow's published serving benchmark](https://www.causalflow.ai/blogs/2026-09-engineering-efficient-multi-gpu-moe-kernels-amd/). Values were estimated from the original SVG. Lower TPOT is better.*
+*Figure 6. Petit serving DeepSeek V4 Pro on GSM8K with EP8, redrawn with permission from [CausalFlow's published serving benchmark](https://www.causalflow.ai/blogs/2026-09-engineering-efficient-multi-gpu-moe-kernels-amd/). Values were estimated from the original SVG. Lower TPOT is better.*
 
-| Concurrency | Published Petit TPOT ms ≈ | Published AITER TPOT ms ≈ | Petit reduction ≈ |
-| ---: | ---: | ---: | ---: |
-| 8 | 48.98 | 43.71 | −12.0% |
-| 16 | 48.45 | 55.82 | 13.2% |
-| 32 | 63.20 | 77.94 | 18.9% |
-| 64 | 83.73 | 102.17 | 18.0% |
-| 128 | 100.06 | 126.39 | **20.8%** |
+| Concurrency | Estimated Petit TPOT (ms) |
+| ---: | ---: |
+| 8 | 48.98 |
+| 16 | 48.45 |
+| 32 | 63.20 |
+| 64 | 83.73 |
+| 128 | 100.06 |
 
-The source result reports a small tradeoff at concurrency 8 and about **21% lower TPOT** for Petit at concurrency 128. The displayed decimals are chart-derived estimates, not raw measurements from the authors.
+The published Petit curve stays near 49 ms per output token at concurrency 8 and 16, then rises to about 100 ms at concurrency 128.
 
-The current `petit-kernel` folder does not contain a complete local five-concurrency DeepSeek V4 Pro sweep with both Petit and AITER, so this article does not claim a point-for-point local reproduction of Figure 6. The local DeepSeek V4 Pro evidence below consists of separate controlled concurrency-128 experiments on graph execution and output-projection tuning; those experiments use different comparison questions and must not be substituted for the published five-point backend curve.
+The local serving experiments below hold concurrency at 128 to study graph execution and a change to the expert output projection in separate experiments.
 
 ## Integrating with vLLM Graph Execution
 
@@ -221,7 +221,7 @@ Figure 7 shows TPOT and time to first token (TTFT) for all three restart pairs, 
 
 TPOT improves in every pair, with reductions of 35.70–36.22% and a paired median of **36.00%**. Diagnostic subsets with identical generated text retain roughly 35–36% reductions. Those subsets support the interpretation that output length alone does not explain the result.
 
-This gain belongs to the execution configuration as a whole. It establishes a useful operating point for subsequent kernel tuning at concurrency 128; it does not supply a new AITER comparison or a sweep of other concurrencies.
+The graph-enabled configuration serves as the reference for the output-projection experiment at concurrency 128.
 
 ## Tuning the Expert Output Projection
 
@@ -235,7 +235,7 @@ Figure 8 separates the profiled output-projection intervals from the unprofiled 
 
 *Figure 8. Left: output-projection kernel intervals for three grid factors, using the same later 48 calls per rank and averaging eight ranks. Right: unprofiled complete-MoE timings for 512 tokens per rank across three independent restart groups.*
 
-The profile identifies a promising change: the output-projection interval falls from **240.71 to 215.48 μs**, about **10.5%**. Unprofiled full-call measurements then establish the actual microbenchmark benefit: **692.13 to 661.65 μs**, with a median paired latency reduction of **4.40%**. The tuned build has a **12.91% paired effective-throughput advantage over contemporaneous FlyDSL** at this shape.
+The profile identifies a promising change: the output-projection interval falls from **240.71 to 215.48 μs**, about **10.5%**. Unprofiled full-call measurements then establish the actual microbenchmark benefit: **692.13 to 661.65 μs**, with a median paired latency reduction of **4.40%**.
 
 The complete-call improvement is smaller because other work remains on the path, and profiling changes timing conditions. The unchanged 256-token control shows no benefit, with a paired reduction of −0.45%. Recorded mean clocks at the 512-token shape are about 2,138 MHz for the reference build and 2,097 MHz for the tuned build. This provides context for the result without claiming a clock-normalized gain or an occupancy measurement.
 
@@ -245,7 +245,7 @@ We also evaluated this experimental local Stage 2 grid variant in the graph-enab
 
 ## Summary
 
-In this blog, you explored how Petit MegaMoE combines AMD-specific memory access, direct xGMI communication, and persistent expert workers. You compared the published and local performance curves, evaluated a controlled vLLM graph-execution configuration, and examined an output-projection change that improved a fixed-shape microbenchmark without establishing a stable serving benefit. Together, these experiments give you a way to assess an MoE optimization from its data path through end-to-end serving.
+In this blog, you explored how Petit MegaMoE combines AMD-specific memory access, direct xGMI communication, and persistent expert workers. You examined how Petit performs across token counts and serving concurrencies, evaluated its vLLM graph configuration, and traced an output-projection change from a fixed-shape microbenchmark to serving.
 
 For developers building on this approach:
 
@@ -262,11 +262,13 @@ The local tests ran on eight AMD Instinct MI350X GPUs (`gfx950`, 256 compute uni
 
 The October 12–13 graph-execution and output-projection experiments used [Petit](https://github.com/causalflow-ai/petit-kernel) builds compiled with AMD Clang 23. For the October 21 microbenchmark in Figure 5, we rebuilt Petit with Ubuntu Clang `24.0.0`. Each Petit point is the median of three independent sweeps on an idle system. All 24 measurements span the full call from BF16 hidden states to the combined BF16 output.
 
-The AITER `0.1.20.post1` and FlyDSL `0.3.1` baselines in Figure 5 were collected in October 2026 at the same eight token counts, in separate runs from the October 21 Petit sweeps. The five-concurrency serving curve in Figure 6 uses CausalFlow's published results.
+For the local serving experiments, we calculate the percentage change within each restart pair and report the median across pairs. Figures 4 and 6 use approximate values from CausalFlow's published charts. The October 21 measurements cover the Petit microbenchmark in Figure 5.
 
-Paired percentages are calculated within each restart pair before taking the median; they need not equal a ratio of displayed medians. Original SVG-derived values are approximate. Local effective throughput counts the three expert matrix multiplications as `6 × M × top_k × H × I` operations per GPU while retaining communication and other overhead in elapsed time. It is a workload metric, not hardware peak utilization. The October 21 update adds three fresh Clang 24 microbenchmark sweeps; it does not add a new serving run.
+[^results]: Zihao Mu (AMD) ran the local tests in October 2026 and completed the final Petit microbenchmark sweeps on October 21. Haohui Mai, Maohua Zhu, and Xiangyun Ding of CausalFlow.ai reported the original results shown in Figures 3, 4, and 6. The 35.9953% TPOT reduction is the median across three paired comparisons with the breakable graph option disabled and enabled for the same Petit build at concurrency 128.
 
-[^results]: Zihao Mu (AMD) ran the local tests in October 2026 and completed the final Petit microbenchmark sweeps on October 21. Haohui Mai, Maohua Zhu, and Xiangyun Ding of CausalFlow.ai reported the original results shown in Figures 3, 4, and 6. The 1.6939× AITER/Petit and 1.2326× FlyDSL/Petit ratios at 1,024 tokens per rank divide retained baseline latency by the October 21 Petit latency from separate runs. The 35.9953% TPOT reduction compares two graph-execution configurations of the same reference Petit build. These results are not cumulative.
+```{update} Dec 8, 2026
+We removed the performance comparisons with FlyDSL and vLLM/AITER and updated the text, tables, and figures to report only Petit MegaMoE results.
+```
 
 ## Disclaimers
 
