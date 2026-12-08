@@ -2,7 +2,7 @@
 blogpost: true
 blog_title: "Accelerating MoE Inference on AMD Instinct GPUs with Petit MegaMoE"
 date: "07 Dec 2026"
-author: "Zihao Mu, Maohua Zhu, Stanley Winata, Haohui Mai, Dimple Prajapati, Lei Zhang, Ning Zhang, George Wang"
+author: "Zihao Mu, Maohua Zhu, Stanley Winata, Haohui Mai, Dimple Prajapati, Lei Zhang antiagainst, Ning Zhang, George Wang"
 thumbnail: "petit-megamoe-cover.png"
 tags: "AI/ML, Partner Applications, LLM, Optimization, Performance, Serving"
 category: "Ecosystems and Partners"
