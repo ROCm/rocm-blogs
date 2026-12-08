@@ -49,7 +49,7 @@ SOFTWARE.
 
 # Customizing Kernels with hipBLASLt TensileLite GEMM Tuning - Advanced User Guide
 
-Optimizing General Matrix Multiply (GEMM) operations is critical for maximizing the efficiency of AI models on AMD hardware. In our previous blog posts, we explored **Offline Tuning**, a method for selecting the best-performing kernel from an existing solution pool. For detailed instructions on using `hipBLASLt-bench`, please refer to [hipBLASLt offline tuning part 1](https://rocm.blogs.amd.com/software-tools-optimization/hipblaslt-offline-tuning-part1/README.html) and [part 2](https://rocm.blogs.amd.com/software-tools-optimization/hipblaslt-offline-tuning-part2/README.html). Additionally, for a streamlined experience, check out the [Day 0 Developer Guide: hipBLASLt Offline GEMM Tuning Script](https://rocm.blogs.amd.com/artificial-intelligence/hipblaslt_offline_tuning/README.html) which covers one-click offline tuning. Furthermore, for scenarios requiring dynamic runtime adaptation, developers can explore our recently published blog on [hipBLASLt Online GEMM Tuning](https://rocm.blogs.amd.com/artificial-intelligence/hipblaslt_online_tuning/README.html).
+Optimizing General Matrix Multiply (GEMM) operations is critical for maximizing the efficiency of AI models on AMD hardware. In our previous blog posts, we explored **Offline Tuning**, a method for selecting the best-performing kernel from an existing solution pool. For detailed instructions on using `hipBLASLt-bench`, please refer to [hipBLASLt offline tuning part 1](https://rocm.blogs.amd.com/software-tools-optimization/hipblaslt-offline-tuning-part1/README.html) and [part 2](https://rocm.blogs.amd.com/software-tools-optimization/hipblaslt-offline-tuning-part2/README.html).
 
 However, for workloads with unique shapes or strict latency requirements, relying solely on pre-existing solutions—whether through offline or online tuning—may not yield the absolute best performance.
 
@@ -391,6 +391,10 @@ As demonstrated in our benchmarks, the progression from **Baseline** to **Offlin
 ## Acknowledgement
 
 We would like to express our thanks to our colleagues [Brian Chang](../../authors/brian-chang.md), [Eveline Chen](../../authors/eveline-chen.md), [Bobo Fang](../../authors/bobo-fang.md), [Bill Ku](../../authors/bill-ku.md), [Han Lin](../../authors/han-lin.md), [Kaiping Lu](../../authors/kaiping-lu.md), and [Menghsuan Yang](../../authors/menghsuan-yang.md) for their insightful feedback and technical assistance.
+
+```{update} Dec 08, 2026
+Removed references and links to blog posts that are no longer available.
+```
 
 ## Disclaimers
 
