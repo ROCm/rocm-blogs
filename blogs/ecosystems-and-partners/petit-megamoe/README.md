@@ -267,7 +267,7 @@ For the local serving experiments, we calculate the percentage change within eac
 [^results]: Zihao Mu (AMD) ran the local tests in October 2026 and completed the final Petit microbenchmark sweeps on October 21. Haohui Mai, Maohua Zhu, and Xiangyun Ding of CausalFlow.ai reported the original results shown in Figures 3, 4, and 6. The 35.9953% TPOT reduction is the median across three paired comparisons with the breakable graph option disabled and enabled for the same Petit build at concurrency 128.
 
 ```{update} Dec 8, 2026
-We removed the performance comparisons with FlyDSL and vLLM/AITER and updated the text, tables, and figures to report only Petit MegaMoE results.
+The blog was updated to focus on the Petit MegaMoE results.
 ```
 
 ## Disclaimers
