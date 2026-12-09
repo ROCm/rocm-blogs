@@ -89,7 +89,6 @@ kernel languages (HIP, Triton, and FlyDSL) and both CDNA and RDNA GPUs.
 - **[GEAK v2](https://rocm.blogs.amd.com/artificial-intelligence/geak-agents-family/README.html) expanded GEAK into a family of specialized agents**, introducing OptimAgentV2 for Instruction-to-Triton generation and [OpenEvolve](https://github.com/algorithmicsuperintelligence/openevolve) for Triton-to-Triton optimization.
 - **These agents added multi-offspring evolution, LLM-based candidate evaluation, and hardware-aware profiler (+ analyzer) feedback**, allowing kernels to evolve using both semantic and profiler-guided signals.
 - **[GEAK v2](https://rocm.blogs.amd.com/artificial-intelligence/geak-agents-family/README.html) further improved results**, delivering up to a +9.76% execution-accuracy gain over v1, 3.32× average speedup with profiler guidance, and up to 7.02× speedup with [OpenEvolve](https://github.com/algorithmicsuperintelligence/openevolve) on ROCm benchmarks.
-- **[GEAK-HIP](https://rocm.blogs.amd.com/software-tools-optimization/geak-hip-optimizations/README.html) adapted [GEAK v2](https://rocm.blogs.amd.com/artificial-intelligence/geak-agents-family/README.html) for HIP kernel optimization**, an extension of the GEAK family that supports HIP-to-HIP optimization and shows strong gains.
 
 ## Architecture & Core Features
 
@@ -436,23 +435,21 @@ future updates.
 
 2. [GEAK-Triton v2 Family of AI Agents: Kernel Optimization for AMD Instinct GPUs — ROCm Blogs](https://rocm.blogs.amd.com/artificial-intelligence/geak-agents-family/README.html)
 
-3. [GEAK-HIP: Expanding GEAK for HIP Code Optimization — ROCm Blogs](https://rocm.blogs.amd.com/software-tools-optimization/geak-hip-optimizations/README.html)
+3. [Triton: Open-source GPU programming language](https://triton-lang.org/)
 
-4. [Triton: Open-source GPU programming language](https://triton-lang.org/)
+4. [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366)
 
-5. [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366)
+5. [OpenEvolve: Open-source implementation of AlphaEvolve](https://github.com/algorithmicsuperintelligence/openevolve)
 
-6. [OpenEvolve: Open-source implementation of AlphaEvolve](https://github.com/algorithmicsuperintelligence/openevolve)
+6. [AMD-AGI/GEAK-eval (TritonBench-modified and evaluation suite)](https://github.com/AMD-AGI/GEAK-eval)
 
-7. [AMD-AGI/GEAK-eval (TritonBench-modified and evaluation suite)](https://github.com/AMD-AGI/GEAK-eval)
+7. [MLPerf Inference v6.0 on AMD Instinct GPUs — ROCm Blogs](https://rocm.blogs.amd.com/artificial-intelligence/mlperf-inference-v6.0/README.html)
 
-8. [MLPerf Inference v6.0 on AMD Instinct GPUs — ROCm Blogs](https://rocm.blogs.amd.com/artificial-intelligence/mlperf-inference-v6.0/README.html)
+8. [3D World Model use case — ROCm Blogs](https://rocm.blogs.amd.com/artificial-intelligence/dworld-m3d/README.html)
 
-9. [3D World Model use case — ROCm Blogs](https://rocm.blogs.amd.com/artificial-intelligence/dworld-m3d/README.html)
+9. [OpenPCDet: point-cloud 3D object detection toolbox (PointPillars)](https://github.com/open-mmlab/OpenPCDet)
 
-10. [OpenPCDet: point-cloud 3D object detection toolbox (PointPillars)](https://github.com/open-mmlab/OpenPCDet)
-
-11. [AgentKernelArena (Triton and HIP kernel benchmarks)](https://github.com/AMD-AGI/AgentKernelArena)
+10. [AgentKernelArena (Triton and HIP kernel benchmarks)](https://github.com/AMD-AGI/AgentKernelArena)
 
 ## Bias, Risks & Limitations
 
@@ -484,6 +481,10 @@ and software configuration:
 | **Python** | 3.12 |
 | **HIP-run Docker image** | `rocm/pytorch:rocm7.1.1_ubuntu24.04_py3.12_pytorch_release_2.9.1` |
 | **Triton-run Docker image** | `lmsysorg/sglang-rocm:v0.5.12.post1-rocm720-mi35x-20260610` |
+
+```{update} Dec 07, 2026
+Removed outdated references and links.
+```
 
 ## Disclaimers
 
