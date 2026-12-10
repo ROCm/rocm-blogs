@@ -2009,6 +2009,13 @@ amd/Kimi-K2.5-MXFP4
 ATOM-Class
 atom-dev
 CI/CD
+COMPAT
+DSpark's
+Preetesh
+UQ
+UQ's
+autoregressively
+venv
 co-evolution
 deepseek-ai/DeepSeek-R1-0528
 DeepSeek-R1-0528
