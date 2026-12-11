@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="390" viewBox="0 0 980 390" role="img">
+<style>text{font-family:Arial,Helvetica,sans-serif}.title{font-size:18px;font-weight:700;fill:#f8fafc}.subtitle{font-size:13px;fill:#e5e7eb}.label{font-size:12px;fill:#e5e7eb}.tick{font-size:11px;fill:#cbd5e1}.legend{font-size:12px;fill:#e5e7eb}rect[fill="white"],circle[fill="white"]{fill:#050505}line[stroke="#dddddd"]{stroke:#263241}line[stroke="#222222"]{stroke:#cbd5e1}line[stroke="black"]{stroke:#f8fafc}line[stroke="#666666"],polyline[stroke="#666666"],circle[stroke="#666666"]{stroke:#94a3b8}</style>
+<rect x="0" y="0" width="980" height="390" fill="#050505"/>
+<text x="490.0" y="26" text-anchor="middle" class="title">External baselines on Qwen3.5-35B-A3B</text>
+<line x1="58" y1="332.0" x2="958" y2="332.0" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="336.0" text-anchor="end" class="tick">0</text>
+<line x1="58" y1="293.7" x2="958" y2="293.7" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="297.7" text-anchor="end" class="tick">0.5</text>
+<line x1="58" y1="255.3" x2="958" y2="255.3" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="259.3" text-anchor="end" class="tick">1</text>
+<line x1="58" y1="217.0" x2="958" y2="217.0" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="221.0" text-anchor="end" class="tick">1.5</text>
+<line x1="58" y1="178.7" x2="958" y2="178.7" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="182.7" text-anchor="end" class="tick">2</text>
+<line x1="58" y1="140.3" x2="958" y2="140.3" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="144.3" text-anchor="end" class="tick">2.5</text>
+<line x1="58" y1="102.0" x2="958" y2="102.0" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="106.0" text-anchor="end" class="tick">3</text>
+<line x1="58" y1="56" x2="58" y2="332" stroke="#222222"/>
+<line x1="58" y1="332" x2="958" y2="332" stroke="#222222"/>
+<line x1="58.0" y1="332" x2="58.0" y2="337" stroke="#222222"/>
+<text x="58.0" y="353" text-anchor="middle" class="tick">8k</text>
+<line x1="421.3" y1="332" x2="421.3" y2="337" stroke="#222222"/>
+<text x="421.3" y="353" text-anchor="middle" class="tick">32k</text>
+<line x1="784.7" y1="332" x2="784.7" y2="337" stroke="#222222"/>
+<text x="784.7" y="353" text-anchor="middle" class="tick">128k</text>
+<line x1="958.0" y1="332" x2="958.0" y2="337" stroke="#222222"/>
+<text x="958.0" y="353" text-anchor="middle" class="tick">248k</text>
+<text x="508.0" y="378" text-anchor="middle" class="label">Context length N (tokens)</text>
+<text x="18" y="194.0" text-anchor="middle" class="label" transform="rotate(-90 18 194.0)">Decode speedup S over target-only</text>
+<line x1="58" y1="255.3" x2="958" y2="255.3" stroke="black" stroke-dasharray="4 4"/>
+<text x="954" y="250.3" text-anchor="end" class="tick">break-even</text>
+<polyline points="58.0,141.1 421.3,149.5 784.7,117.3 958.0,98.2" fill="none" stroke="#1f77b4" stroke-width="2.3"/>
+<circle cx="58.0" cy="141.1" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="421.3" cy="149.5" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="784.7" cy="117.3" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="958.0" cy="98.2" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<line x1="66" y1="48" x2="91" y2="48" stroke="#1f77b4" stroke-width="2.3"/>
+<text x="98" y="52" class="legend">ReWiND: frozen EAGLE-3</text>
+<polyline points="58.0,205.5 421.3,226.2 784.7,243.8 958.0,248.4" fill="none" stroke="#c62828" stroke-width="2.3" stroke-dasharray="5 4"/>
+<circle cx="58.0" cy="205.5" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="421.3" cy="226.2" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="784.7" cy="243.8" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="958.0" cy="248.4" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<line x1="66" y1="65" x2="91" y2="65" stroke="#c62828" stroke-width="2.3" stroke-dasharray="5 4"/>
+<text x="98" y="69" class="legend">EAGLE-3 shipped</text>
+<polyline points="58.0,131.9 421.3,130.4 784.7,118.1 958.0,112.0" fill="none" stroke="#666666" stroke-width="2.3"/>
+<circle cx="58.0" cy="131.9" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="421.3" cy="130.4" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="784.7" cy="118.1" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="958.0" cy="112.0" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<line x1="66" y1="82" x2="91" y2="82" stroke="#666666" stroke-width="2.3"/>
+<text x="98" y="86" class="legend">native MTP</text>
+<polyline points="58.0,135.0 421.3,128.8 784.7,94.3 958.0,76.7" fill="none" stroke="#2e7d32" stroke-width="2.3"/>
+<circle cx="58.0" cy="135.0" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="421.3" cy="128.8" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="784.7" cy="94.3" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="958.0" cy="76.7" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<line x1="66" y1="99" x2="91" y2="99" stroke="#2e7d32" stroke-width="2.3"/>
+<text x="98" y="103" class="legend">Windowed-MTP</text>
+<polyline points="58.0,276.0" fill="none" stroke="#d9822b" stroke-width="2.3" stroke-dasharray="3 4"/>
+<circle cx="58.0" cy="276.0" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<polyline points="784.7,245.4 958.0,224.7" fill="none" stroke="#d9822b" stroke-width="2.3" stroke-dasharray="3 4"/>
+<circle cx="784.7" cy="245.4" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="958.0" cy="224.7" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<line x1="66" y1="116" x2="91" y2="116" stroke="#d9822b" stroke-width="2.3" stroke-dasharray="3 4"/>
+<text x="98" y="120" class="legend">MagicDec</text>
+</svg>

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="390" viewBox="0 0 1040 390" role="img">
+<style>text{font-family:Arial,Helvetica,sans-serif}.title{font-size:18px;font-weight:700;fill:#f8fafc}.subtitle{font-size:13px;fill:#e5e7eb}.label{font-size:12px;fill:#e5e7eb}.tick{font-size:11px;fill:#cbd5e1}.legend{font-size:12px;fill:#e5e7eb}rect[fill="white"],circle[fill="white"]{fill:#050505}line[stroke="#dddddd"]{stroke:#263241}line[stroke="#222222"]{stroke:#cbd5e1}line[stroke="black"]{stroke:#f8fafc}line[stroke="#666666"]{stroke:#94a3b8}</style>
+<rect x="0" y="0" width="1040" height="390" fill="#050505"/>
+<text x="520.0" y="26" text-anchor="middle" class="title">ReWiND retains speedup to 2M</text>
+<text x="285.0" y="45" text-anchor="middle" class="subtitle">Inferact (five MLA draft layers)</text>
+<line x1="50" y1="342.0" x2="520" y2="342.0" stroke="#dddddd"/>
+<text x="43" y="346.0" text-anchor="end" class="tick">0</text>
+<line x1="50" y1="292.9" x2="520" y2="292.9" stroke="#dddddd"/>
+<text x="43" y="296.9" text-anchor="end" class="tick">0.5</text>
+<line x1="50" y1="243.8" x2="520" y2="243.8" stroke="#dddddd"/>
+<text x="43" y="247.8" text-anchor="end" class="tick">1</text>
+<line x1="50" y1="194.6" x2="520" y2="194.6" stroke="#dddddd"/>
+<text x="43" y="198.6" text-anchor="end" class="tick">1.5</text>
+<line x1="50" y1="145.5" x2="520" y2="145.5" stroke="#dddddd"/>
+<text x="43" y="149.5" text-anchor="end" class="tick">2</text>
+<line x1="50" y1="96.4" x2="520" y2="96.4" stroke="#dddddd"/>
+<text x="43" y="100.4" text-anchor="end" class="tick">2.5</text>
+<line x1="50" y1="62" x2="50" y2="342" stroke="#222222"/>
+<line x1="50" y1="342" x2="520" y2="342" stroke="#222222"/>
+<line x1="50" y1="243.8" x2="520" y2="243.8" stroke="black" stroke-dasharray="4 4"/>
+<line x1="461.2" y1="62" x2="461.2" y2="342" stroke="#666666" stroke-dasharray="3 4"/>
+<text x="457.2" y="76" text-anchor="end" class="tick">Pmax</text>
+<text x="50.0" y="362" text-anchor="middle" class="tick">8k</text>
+<text x="108.8" y="362" text-anchor="middle" class="tick">16k</text>
+<text x="167.5" y="362" text-anchor="middle" class="tick">32k</text>
+<text x="285.0" y="362" text-anchor="middle" class="tick">128k</text>
+<text x="402.5" y="362" text-anchor="middle" class="tick">512k</text>
+<text x="461.2" y="362" text-anchor="middle" class="tick">1M</text>
+<text x="520.0" y="362" text-anchor="middle" class="tick">2M</text>
+<polyline points="50.0,95.4 108.8,110.1 167.5,135.7 285.0,105.2 402.5,100.3 461.2,91.5 520.0,120.9" fill="none" stroke="#1f77b4" stroke-width="2.3"/>
+<circle cx="50.0" cy="95.4" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="108.8" cy="110.1" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="167.5" cy="135.7" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="285.0" cy="105.2" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="402.5" cy="100.3" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="461.2" cy="91.5" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="520.0" cy="120.9" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<polyline points="50.0,125.9 108.8,113.1 167.5,155.3 285.0,115.1 402.5,86.6 461.2,121.9 520.0,255.5" fill="none" stroke="#d9822b" stroke-width="2.3" stroke-dasharray="8 4"/>
+<circle cx="50.0" cy="125.9" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="108.8" cy="113.1" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="167.5" cy="155.3" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="285.0" cy="115.1" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="402.5" cy="86.6" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="461.2" cy="121.9" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="520.0" cy="255.5" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<polyline points="50.0,142.6 108.8,107.2 167.5,117.0 285.0,215.3 402.5,264.4 461.2,277.2 520.0,287.0" fill="none" stroke="#c62828" stroke-width="2.3" stroke-dasharray="5 4"/>
+<circle cx="50.0" cy="142.6" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="108.8" cy="107.2" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="167.5" cy="117.0" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="285.0" cy="215.3" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="402.5" cy="264.4" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="461.2" cy="277.2" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="520.0" cy="287.0" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<text x="285.0" y="378" text-anchor="middle" class="label">Context length N</text>
+<text x="17" y="202.0" text-anchor="middle" class="label" transform="rotate(-90 17 202.0)">Speedup S</text>
+<text x="805.0" y="45" text-anchor="middle" class="subtitle">RadixArk (five GQA draft layers)</text>
+<line x1="570" y1="342.0" x2="1040" y2="342.0" stroke="#dddddd"/>
+<text x="563" y="346.0" text-anchor="end" class="tick">0</text>
+<line x1="570" y1="292.9" x2="1040" y2="292.9" stroke="#dddddd"/>
+<text x="563" y="296.9" text-anchor="end" class="tick">0.5</text>
+<line x1="570" y1="243.8" x2="1040" y2="243.8" stroke="#dddddd"/>
+<text x="563" y="247.8" text-anchor="end" class="tick">1</text>
+<line x1="570" y1="194.6" x2="1040" y2="194.6" stroke="#dddddd"/>
+<text x="563" y="198.6" text-anchor="end" class="tick">1.5</text>
+<line x1="570" y1="145.5" x2="1040" y2="145.5" stroke="#dddddd"/>
+<text x="563" y="149.5" text-anchor="end" class="tick">2</text>
+<line x1="570" y1="96.4" x2="1040" y2="96.4" stroke="#dddddd"/>
+<text x="563" y="100.4" text-anchor="end" class="tick">2.5</text>
+<line x1="570" y1="62" x2="570" y2="342" stroke="#222222"/>
+<line x1="570" y1="342" x2="1040" y2="342" stroke="#222222"/>
+<line x1="570" y1="243.8" x2="1040" y2="243.8" stroke="black" stroke-dasharray="4 4"/>
+<line x1="981.2" y1="62" x2="981.2" y2="342" stroke="#666666" stroke-dasharray="3 4"/>
+<text x="977.2" y="76" text-anchor="end" class="tick">Pmax</text>
+<text x="570.0" y="362" text-anchor="middle" class="tick">8k</text>
+<text x="628.8" y="362" text-anchor="middle" class="tick">16k</text>
+<text x="687.5" y="362" text-anchor="middle" class="tick">32k</text>
+<text x="805.0" y="362" text-anchor="middle" class="tick">128k</text>
+<text x="922.5" y="362" text-anchor="middle" class="tick">512k</text>
+<text x="981.2" y="362" text-anchor="middle" class="tick">1M</text>
+<text x="1040.0" y="362" text-anchor="middle" class="tick">2M</text>
+<polyline points="570.0,170.1 628.8,142.6 687.5,136.7 805.0,181.9 922.5,154.4 981.2,181.9 1040.0,137.6" fill="none" stroke="#1f77b4" stroke-width="2.3"/>
+<circle cx="570.0" cy="170.1" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="628.8" cy="142.6" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="687.5" cy="136.7" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="805.0" cy="181.9" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="922.5" cy="154.4" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="981.2" cy="181.9" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="1040.0" cy="137.6" r="3" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<polyline points="570.0,148.5 628.8,166.1 687.5,140.6 805.0,155.3 922.5,150.4 981.2,144.5 1040.0,256.5" fill="none" stroke="#d9822b" stroke-width="2.3" stroke-dasharray="8 4"/>
+<circle cx="570.0" cy="148.5" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="628.8" cy="166.1" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="687.5" cy="140.6" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="805.0" cy="155.3" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="922.5" cy="150.4" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="981.2" cy="144.5" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="1040.0" cy="256.5" r="3" fill="white" stroke="#d9822b" stroke-width="2"/>
+<polyline points="570.0,166.1 628.8,187.8 687.5,181.9 805.0,235.9 922.5,288.0 981.2,310.6 1040.0,328.2" fill="none" stroke="#c62828" stroke-width="2.3" stroke-dasharray="5 4"/>
+<circle cx="570.0" cy="166.1" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="628.8" cy="187.8" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="687.5" cy="181.9" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="805.0" cy="235.9" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="922.5" cy="288.0" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="981.2" cy="310.6" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="1040.0" cy="328.2" r="3" fill="white" stroke="#c62828" stroke-width="2"/>
+<text x="805.0" y="378" text-anchor="middle" class="label">Context length N</text>
+<line x1="675" y1="45" x2="700" y2="45" stroke="#1f77b4" stroke-width="2.3"/><text x="707" y="49" class="legend">ReWiND</text>
+<line x1="675" y1="62" x2="700" y2="62" stroke="#d9822b" stroke-width="2.3" stroke-dasharray="8 4"/><text x="707" y="66" class="legend">windowed only</text>
+<line x1="675" y1="79" x2="700" y2="79" stroke="#c62828" stroke-width="2.3" stroke-dasharray="5 4"/><text x="707" y="83" class="legend">unwindowed</text>
+</svg>

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="390" viewBox="0 0 980 390" role="img">
+<style>text{font-family:Arial,Helvetica,sans-serif}.title{font-size:18px;font-weight:700;fill:#f8fafc}.subtitle{font-size:13px;fill:#e5e7eb}.label{font-size:12px;fill:#e5e7eb}.tick{font-size:11px;fill:#cbd5e1}.legend{font-size:12px;fill:#e5e7eb}rect[fill="white"],circle[fill="white"]{fill:#050505}line[stroke="#dddddd"]{stroke:#263241}line[stroke="#222222"]{stroke:#cbd5e1}line[stroke="black"]{stroke:#f8fafc}line[stroke="#666666"],polyline[stroke="#666666"],circle[stroke="#666666"]{stroke:#94a3b8}</style>
+<rect x="0" y="0" width="980" height="390" fill="#050505"/>
+<text x="490.0" y="26" text-anchor="middle" class="title">PG19 EOS-stopped ladder to 4M on Kimi-K3 (FP8 KV)</text>
+<line x1="58" y1="332.0" x2="958" y2="332.0" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="336.0" text-anchor="end" class="tick">0</text>
+<line x1="58" y1="288.9" x2="958" y2="288.9" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="292.9" text-anchor="end" class="tick">0.5</text>
+<line x1="58" y1="245.8" x2="958" y2="245.8" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="249.8" text-anchor="end" class="tick">1</text>
+<line x1="58" y1="202.6" x2="958" y2="202.6" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="206.6" text-anchor="end" class="tick">1.5</text>
+<line x1="58" y1="159.5" x2="958" y2="159.5" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="163.5" text-anchor="end" class="tick">2</text>
+<line x1="58" y1="116.4" x2="958" y2="116.4" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="120.4" text-anchor="end" class="tick">2.5</text>
+<line x1="58" y1="73.3" x2="958" y2="73.3" stroke="#dddddd" stroke-width="1"/>
+<text x="50" y="77.3" text-anchor="end" class="tick">3</text>
+<line x1="58" y1="56" x2="58" y2="332" stroke="#222222"/>
+<line x1="58" y1="332" x2="958" y2="332" stroke="#222222"/>
+<line x1="58.0" y1="332" x2="58.0" y2="337" stroke="#222222"/>
+<text x="58.0" y="353" text-anchor="middle" class="tick">8k</text>
+<line x1="158.0" y1="332" x2="158.0" y2="337" stroke="#222222"/>
+<text x="158.0" y="353" text-anchor="middle" class="tick">16k</text>
+<line x1="258.0" y1="332" x2="258.0" y2="337" stroke="#222222"/>
+<text x="258.0" y="353" text-anchor="middle" class="tick">32k</text>
+<line x1="358.0" y1="332" x2="358.0" y2="337" stroke="#222222"/>
+<text x="358.0" y="353" text-anchor="middle" class="tick">64k</text>
+<line x1="458.0" y1="332" x2="458.0" y2="337" stroke="#222222"/>
+<text x="458.0" y="353" text-anchor="middle" class="tick">128k</text>
+<line x1="558.0" y1="332" x2="558.0" y2="337" stroke="#222222"/>
+<text x="558.0" y="353" text-anchor="middle" class="tick">256k</text>
+<line x1="658.0" y1="332" x2="658.0" y2="337" stroke="#222222"/>
+<text x="658.0" y="353" text-anchor="middle" class="tick">512k</text>
+<line x1="758.0" y1="332" x2="758.0" y2="337" stroke="#222222"/>
+<text x="758.0" y="353" text-anchor="middle" class="tick">1M</text>
+<line x1="858.0" y1="332" x2="858.0" y2="337" stroke="#222222"/>
+<text x="858.0" y="353" text-anchor="middle" class="tick">2M</text>
+<line x1="958.0" y1="332" x2="958.0" y2="337" stroke="#222222"/>
+<text x="958.0" y="353" text-anchor="middle" class="tick">4M</text>
+<text x="508.0" y="378" text-anchor="middle" class="label">Context length N (tokens)</text>
+<text x="18" y="194.0" text-anchor="middle" class="label" transform="rotate(-90 18 194.0)">Decode speedup S over target-only</text>
+<line x1="58" y1="245.8" x2="958" y2="245.8" stroke="black" stroke-dasharray="4 4"/>
+<text x="954" y="240.8" text-anchor="end" class="tick">break-even</text>
+<line x1="758.0" y1="56" x2="758.0" y2="332" stroke="#666666" stroke-dasharray="3 4"/>
+<text x="753.0" y="70" text-anchor="end" class="tick">Pmax</text>
+<polyline points="58.0,155.2 158.0,111.2 258.0,132.8 358.0,144.8 458.0,140.5 558.0,145.7 658.0,151.7 758.0,163.0 858.0,142.2 958.0,107.8" fill="none" stroke="#1f77b4" stroke-width="2.3"/>
+<circle cx="58.0" cy="155.2" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="158.0" cy="111.2" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="258.0" cy="132.8" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="358.0" cy="144.8" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="458.0" cy="140.5" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="558.0" cy="145.7" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="658.0" cy="151.7" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="758.0" cy="163.0" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="858.0" cy="142.2" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="958.0" cy="107.8" r="3.2" fill="white" stroke="#1f77b4" stroke-width="2"/>
+<line x1="66" y1="48" x2="91" y2="48" stroke="#1f77b4" stroke-width="2.3"/>
+<text x="98" y="52" class="legend">Inferact ReWiND</text>
+<polyline points="58.0,144.8 158.0,124.1 258.0,142.2 358.0,154.3 458.0,150.0 558.0,137.1 658.0,145.7 758.0,129.3 858.0,262.1" fill="none" stroke="#d9822b" stroke-width="2.3" stroke-dasharray="8 4"/>
+<circle cx="58.0" cy="144.8" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="158.0" cy="124.1" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="258.0" cy="142.2" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="358.0" cy="154.3" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="458.0" cy="150.0" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="558.0" cy="137.1" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="658.0" cy="145.7" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="758.0" cy="129.3" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<circle cx="858.0" cy="262.1" r="3.2" fill="white" stroke="#d9822b" stroke-width="2"/>
+<line x1="66" y1="65" x2="91" y2="65" stroke="#d9822b" stroke-width="2.3" stroke-dasharray="8 4"/>
+<text x="98" y="69" class="legend">Inferact windowed only</text>
+<polyline points="58.0,167.3 158.0,117.2 258.0,143.1 358.0,137.9 458.0,228.5 558.0,259.6 658.0,266.5 758.0,275.1 858.0,287.1 958.0,297.5" fill="none" stroke="#c62828" stroke-width="2.3" stroke-dasharray="5 4"/>
+<circle cx="58.0" cy="167.3" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="158.0" cy="117.2" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="258.0" cy="143.1" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="358.0" cy="137.9" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="458.0" cy="228.5" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="558.0" cy="259.6" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="658.0" cy="266.5" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="758.0" cy="275.1" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="858.0" cy="287.1" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<circle cx="958.0" cy="297.5" r="3.2" fill="white" stroke="#c62828" stroke-width="2"/>
+<line x1="66" y1="82" x2="91" y2="82" stroke="#c62828" stroke-width="2.3" stroke-dasharray="5 4"/>
+<text x="98" y="86" class="legend">Inferact unwindowed</text>
+<polyline points="58.0,164.7 158.0,170.7 258.0,159.5 358.0,151.7 458.0,178.5 558.0,174.2 658.0,162.1 758.0,194.0 858.0,169.9 958.0,170.7" fill="none" stroke="#2e7d32" stroke-width="2.3"/>
+<circle cx="58.0" cy="164.7" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="158.0" cy="170.7" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="258.0" cy="159.5" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="358.0" cy="151.7" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="458.0" cy="178.5" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="558.0" cy="174.2" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="658.0" cy="162.1" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="758.0" cy="194.0" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="858.0" cy="169.9" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="958.0" cy="170.7" r="3.2" fill="white" stroke="#2e7d32" stroke-width="2"/>
+<line x1="66" y1="99" x2="91" y2="99" stroke="#2e7d32" stroke-width="2.3"/>
+<text x="98" y="103" class="legend">RadixArk ReWiND</text>
+<polyline points="58.0,164.7 158.0,197.4 258.0,178.5 358.0,193.1 458.0,226.8 558.0,261.3 658.0,287.1 758.0,306.1 858.0,320.8 958.0,326.8" fill="none" stroke="#666666" stroke-width="2.3" stroke-dasharray="5 4"/>
+<circle cx="58.0" cy="164.7" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="158.0" cy="197.4" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="258.0" cy="178.5" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="358.0" cy="193.1" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="458.0" cy="226.8" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="558.0" cy="261.3" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="658.0" cy="287.1" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="758.0" cy="306.1" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="858.0" cy="320.8" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<circle cx="958.0" cy="326.8" r="3.2" fill="white" stroke="#666666" stroke-width="2"/>
+<line x1="66" y1="116" x2="91" y2="116" stroke="#666666" stroke-width="2.3" stroke-dasharray="5 4"/>
+<text x="98" y="120" class="legend">RadixArk unwindowed</text>
+</svg>

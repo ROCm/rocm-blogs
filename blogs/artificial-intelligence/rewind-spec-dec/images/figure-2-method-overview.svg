@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img">
+<style>text{font-family:Arial,Helvetica,sans-serif}.title{font-size:18px;font-weight:700;fill:#f8fafc}.subtitle{font-size:13px;fill:#e5e7eb}.label{font-size:12px;fill:#e5e7eb}.tick{font-size:11px;fill:#cbd5e1}.legend{font-size:12px;fill:#e5e7eb}rect[fill="white"]{fill:#050505}rect[fill="#f6f6f6"],rect[fill="#eef5ff"],rect[fill="#eef8ef"],rect[fill="#fff7e8"]{fill:#10141c}rect[stroke="#bbbbbb"]{stroke:#475569}</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#1f77b4"/></marker><marker id="arrowg" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2e7d32"/></marker></defs>
+<rect width="1000" height="360" fill="#050505"/>
+<text x="500" y="30" text-anchor="middle" class="title">ReWiND: rebased window drafting</text>
+<rect x="35" y="55" width="520" height="42" rx="8" fill="#10141c" stroke="#475569" stroke-width="1.4"/>
+<text x="295.0" y="80.0" text-anchor="middle" class="subtitle">distant prefix: x1, x2, …, x(t-W) (not attended by drafter)</text>
+<rect x="555" y="55" width="410" height="42" rx="8" fill="#10141c" stroke="#1f77b4" stroke-width="1.4"/>
+<text x="760.0" y="80.0" text-anchor="middle" class="subtitle">last W tokens: x(t-W+1), …, x(t)</text>
+<rect x="75" y="130" width="300" height="82" rx="8" fill="#10141c" stroke="#2e7d32" stroke-width="1.4"/>
+<text x="225.0" y="159.0" text-anchor="middle" class="subtitle">Target model</text>
+<text x="225.0" y="177.0" text-anchor="middle" class="subtitle">attends x1, …, xt</text>
+<text x="225.0" y="195.0" text-anchor="middle" class="subtitle">verification is exact</text>
+<rect x="625" y="130" width="300" height="82" rx="8" fill="#10141c" stroke="#1f77b4" stroke-width="1.4"/>
+<text x="775.0" y="159.0" text-anchor="middle" class="subtitle">Frozen drafter</text>
+<text x="775.0" y="177.0" text-anchor="middle" class="subtitle">attends W tokens</text>
+<text x="775.0" y="195.0" text-anchor="middle" class="subtitle">cost is constant in N</text>
+<line x1="375" y1="171" x2="625" y2="171" stroke="#1f77b4" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="500" y="158" text-anchor="middle" class="label" fill="#1f77b4">target hidden states</text>
+<line x1="775" y1="212" x2="225" y2="212" stroke="#2e7d32" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowg)"/>
+<text x="500" y="235" text-anchor="middle" class="label" fill="#2e7d32">K draft tokens verified in one target pass</text>
+<rect x="95" y="268" width="810" height="66" rx="8" fill="#10141c" stroke="#d9822b" stroke-width="1.4"/>
+<text x="500.0" y="285.0" text-anchor="middle" class="subtitle">ReWiND index step: assign m̃ = m − o.</text>
+<text x="500.0" y="303.0" text-anchor="middle" class="subtitle">At the table end, rotate the W cached keys by R(−δ) and set o ← o + δ, where δ = Pmax − W.</text>
+<text x="500.0" y="321.0" text-anchor="middle" class="subtitle">Relative offsets n − m stay exact; no evaluated index leaves [0, Pmax).</text>
+</svg>
