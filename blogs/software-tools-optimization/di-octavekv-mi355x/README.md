@@ -51,7 +51,7 @@ SOFTWARE.
 
 In long-context serving, the KV cache, not compute, usually decides how many users a node can hold. Once the decode GPUs' KV pool is full, new requests wait for memory, time to first token climbs into minutes, and throughput falls even though the GPUs have compute to spare.
 
-Octave KV is a KV-cache format for vLLM on AMD Instinct™ MI355X GPUs. It stores each token's keys and values as rotated 3-bit codes, so the same HBM holds 1.6× to 2.2× more tokens. On GLM-5.3, Kimi-K3.1 and MiniMax-M3, served disaggregated (one prefill node and one decode node, 1P1D), it keeps stock accuracy:
+[Octave KV](https://rocm.blogs.amd.com/software-tools-optimization/octave-kv/README.html) is a native 3-bit KV-cache format for AMD GPUs in vLLM. This post extends it to large sparse-attention MoE models on AMD Instinct™ MI355X GPUs. It stores each token's keys and values as rotated 3-bit codes, so the same HBM holds 1.6× to 2.2× more tokens. On GLM-5.3, Kimi-K3.1 and MiniMax-M3, served disaggregated (one prefill node and one decode node, 1P1D), it keeps stock accuracy:
 
 - GSM8K within one point of the stock KV cache;
 - a RULER-style needle-in-a-haystack test at 100% out to 967k tokens ([endnotes 1–3](#endnotes)).
@@ -247,6 +247,7 @@ Follow the [ROCm blogs](https://rocm.blogs.amd.com/) for those results.
 
 ## Additional Resources
 
+- [Octave KV: A Native 3-bit KV Cache for AMD GPUs in vLLM](https://rocm.blogs.amd.com/software-tools-optimization/octave-kv/README.html): the blog that introduced Octave KV
 - [vLLM PRs #74174–#74182](https://github.com/vllm-project/vllm/pull/74174): Octave KV for AMD Instinct GPUs
 - [ROCm/MAD PR #352](https://github.com/ROCm/MAD/pull/352): reproducible `vllm_disagg` recipe and Dockerfile
 - [vLLM](https://github.com/vllm-project/vllm): high-throughput LLM serving engine
