@@ -2,7 +2,7 @@
 blogpost: true
 blog_title: "DI Series: Serve More Long-Context Users on AMD Instinct MI355X with Octave KV, a 3-bit KV Cache at Stock Accuracy"
 date: "14 Dec 2026"
-author: "Ravi Gupta"
+author: "Ravi Gupta, Doug Lehr, Miguel Ángel Hidalgo Mora, Chuan (Richard) Li, Aswin Mathews, Peng Sun, Emad Barsoum"
 thumbnail: 'octavekv-thumbnail.png'
 tags: "AI/ML, LLM, Performance, Serving, Optimization, Memory"
 category: "Software tools & optimizations"
@@ -11,7 +11,7 @@ key_value_propositions: "A 3-bit rotated KV-cache format (Octave KV) in vLLM for
 language: English
 myst:
     html_meta:
-        "author": "Ravi Gupta"
+        "author": "Ravi Gupta, Doug Lehr, Miguel Ángel Hidalgo Mora, Chuan (Richard) Li, Aswin Mathews, Peng Sun, Emad Barsoum"
         "description lang=en": "Octave KV stores the KV cache as rotated 3-bit codes: 1.6-2.2x more tokens per GPU at stock accuracy and up to 77% more AgentX throughput on MI355X."
         "keywords": "Octave KV, KV cache quantization, 3-bit KV cache, MI355X, AMD Instinct, gfx950, CDNA4, ROCm, vLLM, AITER, disaggregated serving, prefill decode disaggregation, MoRI-IO, decode context parallelism, DCP, MLA, sparse attention, GLM-5.3, Kimi-K3.1, MiniMax-M3, AgentX, long context, LLM inference"
         "vertical": "AI, Systems"
@@ -22,7 +22,7 @@ myst:
         "amd_blog_development_tools": "ROCm Software, Open-Source Tools"
         "amd_blog_applications": "AI Inference, Deploying AI at Scale"
         "amd_blog_topic_categories": "AI & Intelligent Systems"
-        "amd_blog_authors": "Ravi Gupta"
+        "amd_blog_authors": "Ravi Gupta, Doug Lehr, Miguel Ángel Hidalgo Mora, Chuan (Richard) Li, Aswin Mathews, Peng Sun, Emad Barsoum"
 ---
 
 <!---
@@ -71,6 +71,17 @@ In this blog you will learn:
 
 The code is open as vLLM pull requests [#74174–#74182](https://github.com/vllm-project/vllm/pull/74174).
 
+## What This Work Adds to Octave KV
+
+The [original Octave KV post](https://rocm.blogs.amd.com/software-tools-optimization/octave-kv/README.html) introduced the format for dense grouped-query attention (`k3v3` / `k3v4`) on AMD Radeon™ and AMD Instinct™ MI300X GPUs, single node. This work keeps that core and builds four layers on top of it, shown in blue below:
+
+- **Kernels:** gfx950 (MI355X) MFMA paths, a fused store, and a split-K decode that reads packed rows in place.
+- **Format:** `octave3_mla` for MLA latents, with the rotation folded into the model weights and the rope dimensions kept in fp8.
+- **Model integration:** sparse MLA (GLM-5.3, Kimi-K3.1) and block-sparse GQA (MiniMax-M3), with prefill routed through AITER.
+- **Serving:** 1P1D over MoRI-IO, DCP8 decode, and a reproducible ROCm/MAD recipe.
+
+![What this work adds to Octave KV](images/octavekv-whats-new.png)
+
 ## Why KV Capacity Sets the Ceiling at Long Context
 
 In prefill/decode (P/D) disaggregated serving, a prefill node processes each prompt and transfers its KV cache to a decode node, which then generates tokens. The decode node has to keep the KV of every active request resident.
@@ -115,6 +126,14 @@ The figure above shows the serving path. A vllm-router splits each request into 
 1. **Prefill node:** runs tensor parallelism across 8 GPUs (TP8) with expert parallelism, prefix caching and chunked prefill. A fused Triton store kernel rotates, quantizes and packs each token's row directly into the paged cache.
 2. **Transfer:** [MoRI-IO](https://github.com/ROCm/mori) pushes the packed rows to the decode node over RDMA in WRITE mode. Octave rows travel as contiguous token runs, and MiniMax's packed rows needed no transfer-layout change.
 3. **Decode node:** for the MLA models, adds decode context parallelism across all 8 GPUs (DCP8). Each rank owns an interleaved one-eighth of every request's tokens, attends over its own shard with a split-K Octave decode kernel that reads packed rows directly, and merges partial results across ranks with their log-sum-exp.
+
+The figure below shows the DCP8 decode step for the MLA models:
+
+1. The indexer picks the top-k tokens for each query.
+2. Each rank attends only the selected tokens it owns, reading its own 276-byte rows.
+3. One log-sum-exp merge recovers the exact softmax over all the selected tokens.
+
+![DCP8 decode with Octave rows](images/octavekv-dcp-decode.png)
 
 Prefill takes a different route from decode. Each prefill step expands the context pages it needs once to BF16 (MLA) or fp8 (MiniMax) and runs the stock [AITER](https://github.com/ROCm/aiter) sparse-attention kernels. That keeps prefill on stock-quality kernels, and the step's own new tokens are always attended exactly rather than through their 3-bit copy.
 
