@@ -3990,3 +3990,8 @@ denormal
 INCloud
 QuickTune
 cuBQL
+EVO
+GMKtec
+McNemar's
+Minisforum
+PARD
