@@ -124,7 +124,7 @@ That is why the end-to-end capacity gain (1.57× to 2.2×) is smaller than the r
 The figure above shows the serving path. A vllm-router splits each request into a prefill phase and a decode phase:
 
 1. **Prefill node:** runs tensor parallelism across 8 GPUs (TP8) with expert parallelism, prefix caching and chunked prefill. A fused Triton store kernel rotates, quantizes and packs each token's row directly into the paged cache.
-2. **Transfer:** [MoRI-IO](https://github.com/ROCm/mori) pushes the packed rows to the decode node over RDMA in WRITE mode. Octave rows travel as contiguous token runs, and MiniMax's packed rows needed no transfer-layout change.
+2. **Transfer:** [MoRI-IO](https://github.com/ROCm/mori) pushes the packed rows to the decode node over RDMA in WRITE mode, as token runs routed to the owning decode rank (see [Moving Octave KV Between Nodes](#moving-octave-kv-between-nodes-with-mori-io)).
 3. **Decode node:** for the MLA models, adds decode context parallelism across all 8 GPUs (DCP8). Each rank owns an interleaved one-eighth of every request's tokens, attends over its own shard with a split-K Octave decode kernel that reads packed rows directly, and merges partial results across ranks with their log-sum-exp.
 
 The figure below shows the DCP8 decode step for the MLA models:
@@ -136,6 +136,24 @@ The figure below shows the DCP8 decode step for the MLA models:
 ![DCP8 decode with Octave rows](images/octavekv-dcp-decode.png)
 
 Prefill takes a different route from decode. Each prefill step expands the context pages it needs once to BF16 (MLA) or fp8 (MiniMax) and runs the stock [AITER](https://github.com/ROCm/aiter) sparse-attention kernels. That keeps prefill on stock-quality kernels, and the step's own new tokens are always attended exactly rather than through their 3-bit copy.
+
+## Moving Octave KV Between Nodes with MoRI-IO
+
+Disaggregation only works if the decode node receives every token's KV exactly where its kernels expect it. For the MLA models the two nodes lay that KV out differently:
+
+- **Prefill node** (TP8, no DCP): each KV block holds consecutive tokens.
+- **Decode node** (DCP8, interleave 4): rank *r* owns token groups *r*, *r*+8, *r*+16, … of every request.
+
+A block on the prefill node therefore maps to eight different decode ranks, and whole-block copies can't deliver it.
+
+![MoRI-IO transfer of Octave rows from a TP8 prefill node to a DCP8 decode node](images/octavekv-moriio-transfer.png)
+
+MoRI-IO handles this with **token runs**. It splits each block into runs of consecutive token rows and writes each run over RDMA straight into the slots of the decode rank that owns those tokens. Four pieces make this work end to end with Octave KV:
+
+1. **Packed rows travel as token runs.** MoRI-IO previously sent packed latent caches only as whole blocks. Octave rows are a fixed 276 bytes per token, so they can be split and routed like fp8 rows ([#74181](https://github.com/vllm-project/vllm/pull/74181)). This is the change that lets an Octave prefill node feed a DCP8 decode node.
+2. **WRITE mode.** The prefill node pushes into slots the decode node has pre-allocated. MoRI-IO's READ mode refuses to pair instances with different DCP sizes.
+3. **The indexer cache stays aligned.** GLM-5.3's DSA indexer cache stays in fp8 and can only move as whole blocks. Setting the DCP interleave to 4, the same as the 4-token KV block, makes every decode block correspond to one contiguous prefill run.
+4. **MiniMax-M3 needs nothing extra.** It runs TP8 on both nodes, so the layouts match and its packed `octave_k3v3` pages and fp8 index cache are copied as whole blocks, with no transfer-layout change.
 
 ## Setup
 
