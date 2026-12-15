@@ -26,7 +26,7 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | gh auth login --with-token
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Extract Inputs from Issue Body and Create Blog Post
         id: extract
@@ -211,7 +211,7 @@ jobs:
       - name: Create Pull Request with Blog
         id: cpr
         if: steps.extract.outputs.validation_passed == 'true' && steps.extract.outputs.create_pr == 'true'
-        uses: peter-evans/create-pull-request@v8.1.1
+        uses: peter-evans/create-pull-request@v8.1.3
         with:
           token: "${{ github.token }}"
           commit-message: "${{ github.event.issue.title }}"
