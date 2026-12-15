@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" role="img" aria-labelledby="title desc">
+  <title id="title">Roles inside one rank's kernel</title>
+  <desc id="desc">Schematic timeline of the large-input MegaMoE EP kernel on one GPU. The owner workgroup opens the launch gate and builds the plan. Producer workgroups build a histogram, send counts and then send rows. Consumer workgroups run shared-expert units and presend rows, then start GEMM1 tile by tile. Every workgroup ends in GEMM1, GEMM2 and the combine. On the links, counts are followed by dispatched rows and later by return rows.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#64748b"/></marker></defs>
+  <rect width="900" height="560" rx="18" fill="#f8fafc"/>
+  <g font-family="DejaVu Sans,Arial,sans-serif">
+    <text x="32" y="46" font-size="28" font-weight="700" fill="#172033">Roles inside one rank's kernel</text>
+    <text x="32" y="78" font-size="18" fill="#64748b">Large-input kernel · 256 workgroups, one per CU · schematic, not to scale</text>
+    <text x="170" y="118" font-size="16" fill="#64748b" text-anchor="end">time</text>
+    <path d="M180 112 H882" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="24" y="132" width="860" height="72" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <rect x="24" y="214" width="860" height="72" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <rect x="24" y="296" width="860" height="72" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <rect x="24" y="378" width="860" height="72" rx="12" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1.5"/>
+
+    <text x="40" y="165" font-size="18" font-weight="700" fill="#172033">Owner</text>
+    <text x="40" y="187" font-size="13" fill="#64748b">ticket 0</text>
+    <text x="40" y="247" font-size="18" font-weight="700" fill="#172033">Producers</text>
+    <text x="40" y="269" font-size="13" fill="#64748b">next tickets</text>
+    <text x="40" y="329" font-size="18" font-weight="700" fill="#172033">Consumers</text>
+    <text x="40" y="351" font-size="13" fill="#64748b">all other workgroups</text>
+    <text x="40" y="411" font-size="18" font-weight="700" fill="#172033">Links</text>
+    <text x="40" y="433" font-size="13" fill="#64748b">to and from peers</text>
+
+    <g font-size="17" fill="#172033" text-anchor="middle" stroke-width="2">
+      <rect x="180" y="146" width="70" height="44" rx="10" fill="#e3e5f3" stroke="#9298c1"/>
+      <text x="215" y="174" stroke="none">Gate</text>
+      <rect x="256" y="146" width="144" height="44" rx="10" fill="#e3e5f3" stroke="#9298c1"/>
+      <text x="328" y="174" stroke="none">Plan</text>
+      <path d="M408 168 H598" fill="none" stroke="#cbd5e1" stroke-dasharray="3 7"/>
+      <rect x="606" y="146" width="94" height="44" rx="10" fill="#ffe2dd" stroke="#d6766b"/>
+      <text x="653" y="174" stroke="none">GEMM1</text>
+      <rect x="706" y="146" width="84" height="44" rx="10" fill="#ffe2dd" stroke="#d6766b"/>
+      <text x="748" y="174" stroke="none">GEMM2</text>
+      <rect x="796" y="146" width="84" height="44" rx="10" fill="#fdf0d5" stroke="#d4a24c"/>
+      <text x="838" y="174" stroke="none">Combine</text>
+
+      <rect x="180" y="228" width="110" height="44" rx="10" fill="#e3e5f3" stroke="#9298c1"/>
+      <text x="235" y="256" stroke="none">Histogram</text>
+      <rect x="296" y="228" width="104" height="44" rx="10" fill="#dbeaf4" stroke="#6b9dbb"/>
+      <text x="348" y="256" stroke="none">Counts</text>
+      <rect x="406" y="228" width="194" height="44" rx="10" fill="#dbeaf4" stroke="#6b9dbb"/>
+      <text x="503" y="256" stroke="none">Send rows</text>
+      <rect x="606" y="228" width="94" height="44" rx="10" fill="#ffe2dd" stroke="#d6766b"/>
+      <text x="653" y="256" stroke="none">GEMM1</text>
+      <rect x="706" y="228" width="84" height="44" rx="10" fill="#ffe2dd" stroke="#d6766b"/>
+      <text x="748" y="256" stroke="none">GEMM2</text>
+      <rect x="796" y="228" width="84" height="44" rx="10" fill="#fdf0d5" stroke="#d4a24c"/>
+      <text x="838" y="256" stroke="none">Combine</text>
+
+      <rect x="180" y="310" width="210" height="44" rx="10" fill="#daeee7" stroke="#79ab99"/>
+      <text x="285" y="338" stroke="none">Shared-expert units</text>
+      <rect x="396" y="310" width="134" height="44" rx="10" fill="#dbeaf4" stroke="#6b9dbb"/>
+      <text x="463" y="338" stroke="none">Presend rows</text>
+      <rect x="536" y="310" width="164" height="44" rx="10" fill="#ffe2dd" stroke="#d6766b"/>
+      <text x="618" y="330" stroke="none">GEMM1</text>
+      <text x="618" y="347" font-size="13" fill="#475569" stroke="none">tile by tile</text>
+      <rect x="706" y="310" width="84" height="44" rx="10" fill="#ffe2dd" stroke="#d6766b"/>
+      <text x="748" y="338" stroke="none">GEMM2</text>
+      <rect x="796" y="310" width="84" height="44" rx="10" fill="#fdf0d5" stroke="#d4a24c"/>
+      <text x="838" y="338" stroke="none">Combine</text>
+
+      <path d="M186 392 H274 L290 414 L274 436 H186 Q180 436 180 430 V398 Q180 392 186 392 Z" fill="#dbeaf4" stroke="#6b9dbb" stroke-linejoin="round"/>
+      <text x="230" y="420" stroke="none">Counts</text>
+      <path d="M302 392 H584 L600 414 L584 436 H302 Q296 436 296 430 V398 Q296 392 302 392 Z" fill="#dbeaf4" stroke="#6b9dbb" stroke-linejoin="round"/>
+      <text x="442" y="420" stroke="none">Rows (dispatch)</text>
+      <path d="M608 414 H644" fill="none" stroke="#cbd5e1" stroke-dasharray="3 7"/>
+      <path d="M656 392 H864 L880 414 L864 436 H656 Q650 436 650 430 V398 Q650 392 656 392 Z" fill="#dbeaf4" stroke="#6b9dbb" stroke-linejoin="round"/>
+      <text x="760" y="420" stroke="none">Return rows</text>
+    </g>
+
+    <g font-size="16" fill="#334155" stroke-width="2">
+      <rect x="32" y="482" width="16" height="16" rx="4" fill="#e3e5f3" stroke="#9298c1"/>
+      <text x="56" y="496" stroke="none">Control</text>
+      <rect x="140" y="482" width="16" height="16" rx="4" fill="#dbeaf4" stroke="#6b9dbb"/>
+      <text x="164" y="496" stroke="none">Communication</text>
+      <rect x="314" y="482" width="16" height="16" rx="4" fill="#ffe2dd" stroke="#d6766b"/>
+      <text x="338" y="496" stroke="none">Routed GEMMs</text>
+      <rect x="482" y="482" width="16" height="16" rx="4" fill="#daeee7" stroke="#79ab99"/>
+      <text x="506" y="496" stroke="none">Shared expert</text>
+      <rect x="638" y="482" width="16" height="16" rx="4" fill="#fdf0d5" stroke="#d4a24c"/>
+      <text x="662" y="496" stroke="none">Combine</text>
+    </g>
+    <text x="32" y="536" font-size="16" fill="#64748b">Every workgroup ends in the same loop: claim a GEMM1 tile, then GEMM2 units, then combine blocks.</text>
+  </g>
+</svg>

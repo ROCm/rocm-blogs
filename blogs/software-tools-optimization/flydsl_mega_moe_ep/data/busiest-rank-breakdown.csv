@@ -1,0 +1,12 @@
+order,phase,category,us,share_pct,quant,rows_per_rank,routing,shared_expert,layer,statistic
+1,Entry and launch gate,launch and plan,5.3,1,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
+2,Dispatch,communication,33.7,8,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
+3,Plan and wait,launch and plan,3.3,1,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
+4,Shared-expert units,shared expert,31.7,8,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
+5,"GEMM1 claim, row wait, prologue",per-unit work,36.2,9,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
+6,GEMM1 K loop,K loop,137.1,33,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
+7,GEMM1 epilogue,per-unit work,16.9,4,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
+8,GEMM2 claim and prologue,per-unit work,18.6,5,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
+9,GEMM2 K loop,K loop,78.1,19,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
+10,GEMM2 epilogue and close,per-unit work,27.6,7,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
+11,Combine and tail,combine,23.7,6,A8W4,630,recorded,in kernel,hottest,"us per workgroup on the busiest rank, from instruction traces"
