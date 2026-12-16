@@ -2,7 +2,7 @@
 blogpost: true
 blog_title: "DI Series: Serve More Long-Context Users on AMD Instinct MI355X with Octave KV, a 3-bit KV Cache at Stock Accuracy"
 date: "14 Dec 2026"
-author: "Ravi Gupta, Doug Lehr, Miguel Ángel Hidalgo Mora, Chuan (Richard) Li, Aswin Mathews, Peng Sun, Emad Barsoum"
+author: "Ravi Gupta, Doug Lehr, Miguel Ángel Hidalgo Mora, Tun Jian Tan, Chuan (Richard) Li, Aswin Mathews, Peng Sun, Emad Barsoum"
 thumbnail: 'octavekv-thumbnail.png'
 tags: "AI/ML, LLM, Performance, Serving, Optimization, Memory"
 category: "Software tools & optimizations"
@@ -11,7 +11,7 @@ key_value_propositions: "A 3-bit rotated KV-cache format (Octave KV) in vLLM for
 language: English
 myst:
     html_meta:
-        "author": "Ravi Gupta, Doug Lehr, Miguel Ángel Hidalgo Mora, Chuan (Richard) Li, Aswin Mathews, Peng Sun, Emad Barsoum"
+        "author": "Ravi Gupta, Doug Lehr, Miguel Ángel Hidalgo Mora, Tun Jian Tan, Chuan (Richard) Li, Aswin Mathews, Peng Sun, Emad Barsoum"
         "description lang=en": "Octave KV stores the KV cache as rotated 3-bit codes: 1.6-2.2x more tokens per GPU at stock accuracy and up to 77% more AgentX throughput on MI355X."
         "keywords": "Octave KV, KV cache quantization, 3-bit KV cache, MI355X, AMD Instinct, gfx950, CDNA4, ROCm, vLLM, AITER, disaggregated serving, prefill decode disaggregation, MoRI-IO, decode context parallelism, DCP, MLA, sparse attention, GLM-5.3, Kimi-K3.1, MiniMax-M3, AgentX, long context, LLM inference"
         "vertical": "AI, Systems"
@@ -22,7 +22,7 @@ myst:
         "amd_blog_development_tools": "ROCm Software, Open-Source Tools"
         "amd_blog_applications": "AI Inference, Deploying AI at Scale"
         "amd_blog_topic_categories": "AI & Intelligent Systems"
-        "amd_blog_authors": "Ravi Gupta, Doug Lehr, Miguel Ángel Hidalgo Mora, Chuan (Richard) Li, Aswin Mathews, Peng Sun, Emad Barsoum"
+        "amd_blog_authors": "Ravi Gupta, Doug Lehr, Miguel Ángel Hidalgo Mora, Tun Jian Tan, Chuan (Richard) Li, Aswin Mathews, Peng Sun, Emad Barsoum"
 ---
 
 <!---
@@ -51,10 +51,10 @@ SOFTWARE.
 
 In long-context serving, the KV cache, not compute, usually decides how many users a node can hold. Once the decode GPUs' KV pool is full, new requests wait for memory, time to first token climbs into minutes, and throughput falls even though the GPUs have compute to spare.
 
-[Octave KV](https://rocm.blogs.amd.com/software-tools-optimization/octave-kv/README.html) is a native 3-bit KV-cache format for AMD GPUs in vLLM. This post extends it to large sparse-attention MoE models on AMD Instinct™ MI355X GPUs. It stores each token's keys and values as rotated 3-bit codes, so the same HBM holds 1.6× to 2.2× more tokens. On GLM-5.3, Kimi-K3.1 and MiniMax-M3, served disaggregated (one prefill node and one decode node, 1P1D), it keeps stock accuracy:
+[Octave KV](https://rocm.blogs.amd.com/software-tools-optimization/octave-kv/README.html) is a native 3-bit KV-cache format for AMD GPUs in vLLM. This post extends it to large sparse-attention MoE models on AMD Instinct™ MI355X GPUs. It stores each token's keys and values as rotated 3-bit codes, so the same HBM holds 1.6× to 2.2× more tokens. On GLM-5.3, Kimi-K3.1 and MiniMax-M3, served disaggregated (one prefill node and one decode node, 1P1D), it matches stock accuracy on the benchmarks we tested:
 
-- GSM8K within one point of the stock KV cache;
-- a RULER-style needle-in-a-haystack test at 100% out to 967k tokens ([endnotes 1–3](#endnotes)).
+- GSM8K (5-shot) within one point of the stock KV cache;
+- a RULER-style magic-number needle test at 100% for both KV formats, at lengths up to 967k tokens for GLM-5.3 and Kimi-K3.1 and up to 508k tokens for MiniMax-M3 ([endnotes 1–3](#endnotes)).
 
 It converts the extra capacity into throughput where stock KV runs out:
 
@@ -165,17 +165,22 @@ MoRI-IO handles this with **token runs**. It splits each block into runs of cons
 | Kimi-K3.1-Pro | TP8 + EP | TP8 + EP + DCP8 | |
 | MiniMax-M3-MXFP8 | TP8 + EP | TP8 + EP (no DCP) | 4 KV heads cap DCP at `tp // kv_heads = 2`; AMD-qualified sparse path (shuffled HND KV layout, fp8 MSA indexer) |
 
-In every stock/Octave pair the two arms differ only in `--kv-cache-dtype`. For example, the GLM-5.3 decode node:
+In every stock/Octave pair the two arms differ only in `--kv-cache-dtype`. For example, this is the GLM-5.3 decode node as started by the ROCm/MAD `vllm_disagg` scripts (the router and MoRI-IO addresses are filled in by the launcher):
 
 ```bash
-vllm serve /models/GLM-5.3-FP8 --language-model-only \
-  --tensor-parallel-size 8 --enable-expert-parallel \
+vllm serve /models/GLM-5.3-FP8 --trust-remote-code --language-model-only \
+  --tensor-parallel-size 8 --enable-expert-parallel --dp-sync-interval 1 \
   --decode-context-parallel-size 8 --cp-kv-cache-interleave-size 4 \
-  --kv-cache-dtype octave3_mla \
-  --kv-transfer-config '{"kv_connector":"MoRIIOConnector","kv_role":"kv_consumer", ...}'
+  --block-size 4 --kv-cache-dtype octave3_mla \
+  --sparse-indexer-topk-backend aiter \
+  --max-model-len 524288 --max-num-seqs 64 --max-num-batched-tokens 16384 \
+  --gpu-memory-utilization 0.85 \
+  --compilation-config '{"custom_ops":["+quant_fp8"]}' \
+  --kv-transfer-config '{"kv_connector":"MoRIIOConnector","kv_role":"kv_consumer",
+    "kv_connector_extra_config":{"read_mode":false, "proxy_ip":"<router>", ...}}'
 ```
 
-TODO(author): the full serve commands are generated by the MAD recipe; consider replacing this sketch with the exact `vllm_disagg.sh` dry-run output.
+The prefill node uses the same model flags without DCP, with `"kv_role":"kv_producer"` and graphs disabled. The stock arm replaces `octave3_mla` with `fp8_ds_mla`.
 
 The full hardware and software pins are listed under [System Configuration](#system-configuration).
 
@@ -197,7 +202,7 @@ The full hardware and software pins are listed under [System Configuration](#sys
 | Kimi-K3.1 | 20.9M → 36.9M (1.77×) | 0.953 / 0.956 | 100% / 100% at 8k–967k ([endnote 2](#endnotes)) |
 | MiniMax-M3 | 8.77M → 13.75M (1.57×) | 0.863 / 0.869 (mean of 3 runs) | 100% / 100% at 8k–508k ([endnote 3](#endnotes)) |
 
-Single GSM8K runs vary by up to about one point on the same deployment. That's why GLM-5.3 and MiniMax-M3 are reported as means over repeated runs.
+Single GSM8K runs vary by up to about one point on the same deployment. That's why GLM-5.3 and MiniMax-M3 are reported as means over repeated runs. These two benchmarks, at the lengths, depths and seeds listed in the endnotes, are the scope of the accuracy claim: MiniMax-M3 was served at up to 524k tokens and tested up to 508k, and tasks beyond GSM8K and needle retrieval were not evaluated.
 
 One lesson from the accuracy work: put the question *after* the haystack. An instruction-only-at-the-start word-list haystack under-reports block-sparse models like MiniMax-M3, whose sparse attention need not revisit the first block. Once the question was moved to the end, that apparent failure turned out to be a test artifact.
 
@@ -225,7 +230,7 @@ The table lists every measured cell ([endnotes 5–7](#endnotes)):
 | MiniMax-M3 | 256k | 64 | 5250; 33.8 s | 5238; 26.5 s |
 | MiniMax-M3 | 256k | 128 | 3037; 190 s | **4824 (+59%); 98 s** |
 
-The pattern is the same for all three models. At low concurrency both arms have spare KV, and Octave ties or trails slightly. Once stock's decode pool fills, stock throughput drops and its TTFT climbs into minutes, while Octave holds near its peak with roughly half the wait for the first token.
+The pattern is the same for all three models. At low concurrency both arms have spare KV, and Octave ties or trails slightly. Once stock's decode pool fills, stock throughput drops and its TTFT climbs into minutes, while Octave holds near its peak and reaches the first token sooner. How much sooner depends on the model: the median TTFT in the highlighted cells drops by 55% for GLM-5.3 (289 s to 129 s), 48% for MiniMax-M3 (190 s to 98 s) and 20% for Kimi-K3.1 (212 s to 170 s).
 
 GLM-5.3 shows it most clearly: at 256k and 64 users, stock falls to 974 tokens/s per GPU with a 289 s median TTFT, while Octave sustains 1728 tokens/s per GPU at 129 s. The final image reproduced that GLM-5.3 cell within 2% across our own launch scripts, MAD's unmodified `vllm_disagg.sh`, and a final re-check.
 
@@ -270,8 +275,8 @@ Swap `-octavekv` for the stock entry (`GLM-5.3-FP8-gfx950`) to run the baseline 
 In this blog you saw how a 3-bit rotated KV format changes the economics of long-context, high-concurrency serving on AMD Instinct MI355X GPUs.
 
 - **Capacity:** Octave KV gives 2.2× (GLM-5.3), 1.77× (Kimi-K3.1) and 1.57× (MiniMax-M3) more decode-node KV.
-- **Accuracy:** stock GSM8K and 100% needle retrieval out to 967k tokens.
-- **Throughput:** up to 77% more AgentX throughput, with time to first token roughly halved, in exactly the regime where stock KV runs out.
+- **Accuracy:** on the benchmarks tested, GSM8K within one point of stock and 100% magic-number needle retrieval for both formats, up to 967k tokens on GLM-5.3 and Kimi-K3.1 and 508k on MiniMax-M3. Other tasks and longer MiniMax-M3 contexts were not evaluated.
+- **Throughput:** up to 77% more AgentX throughput, with 20–55% lower median time to first token in the highlighted results (varying by model), in exactly the regime where stock KV runs out.
 - **Cost:** a few percent where stock still has room. The breakdown above shows where that line falls for each model.
 
 Next we plan to:
@@ -304,11 +309,11 @@ in this post.
 | HBM per GPU | 288 GB HBM3E |
 | GPUs per node | 8 |
 | Nodes per deployment | 2 (1 prefill, 1 decode) |
-| Host CPU | 236 vCPUs per node (cloud VM). TODO(author): CPU model |
+| Host CPU | 2× AMD EPYC™ 9575F (236 vCPUs per node, cloud VM) |
 | System memory | 2.4 TiB |
-| Operating system | TODO(author) |
+| Operating system | Ubuntu 24.04.5 LTS, Linux 6.8.12 |
 | GPU driver | amdgpu 31.70 |
-| Fabric | AMD Pensando™ RDMA NICs (`ionic`), 8 rails. TODO(author): confirm NIC model and link speed |
+| Fabric | AMD Pensando™ 400G RDMA NICs (`ionic`), 8 rails per node |
 | Intra-node | xGMI |
 
 ### Serving Configuration
@@ -329,11 +334,11 @@ in this post.
 | --- | --- |
 | vLLM | `vllm-project/vllm` main `88e8042d` + the Octave KV series ([#74174](https://github.com/vllm-project/vllm/pull/74174)–[#74182](https://github.com/vllm-project/vllm/pull/74182)), built for gfx950 |
 | AITER | `amd-aiter 0.1.30.post2` (custom all-reduce FileStore fix from 0.1.31.post1 backported), FlyDSL 0.5.3 |
-| MoRI | as shipped in the base image. TODO(author): pin commit |
+| MoRI | `amd-mori 1.2.4` (as shipped in the base image) |
 | vllm-router | `vllm/vllm-router` nightly, pinned by digest `sha256:a658297e…` |
 | Base image | `vllm/vllm-openai-rocm` nightly, pinned by digest `sha256:ae33d5e7…` |
 | Dockerfile | `docker/vllm_disagg_inference.octavekv.gfx950.ubuntu.amd.Dockerfile` in ROCm/MAD PR #352 |
-| Models | GLM-5.3-FP8, Kimi-K3.1-Pro, MiniMax-M3-MXFP8. TODO(author): Hugging Face IDs |
+| Models | GLM-5.3 FP8 checkpoint ([`zai-org/GLM-5.3`](https://huggingface.co/zai-org/GLM-5.3)), [`moonshotai/Kimi-K3.1-Pro`](https://huggingface.co/moonshotai/Kimi-K3.1-Pro), [`MiniMaxAI/MiniMax-M3-MXFP8`](https://huggingface.co/MiniMaxAI/MiniMax-M3-MXFP8) |
 
 ## Endnotes
 
@@ -374,5 +379,5 @@ identification purposes only and may be trademarks of their respective companies
 Devices, Inc. All rights reserved.
 
 Third-party content is licensed to you directly by the third party that owns it and is not licensed to you
-by AMD. Benchmark results are measured on AMD Instinct™ MI300X and MI325X (gfx942); actual
+by AMD. Benchmark results are measured on AMD Instinct™ MI355X (gfx950); actual
 performance may vary based on configuration, software versions, drivers, and optimizations.
