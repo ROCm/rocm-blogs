@@ -338,7 +338,7 @@ in this post.
 | vllm-router | `vllm/vllm-router` nightly, pinned by digest `sha256:a658297e…` |
 | Base image | `vllm/vllm-openai-rocm` nightly, pinned by digest `sha256:ae33d5e7…` |
 | Dockerfile | `docker/vllm_disagg_inference.octavekv.gfx950.ubuntu.amd.Dockerfile` in ROCm/MAD PR #352 |
-| Models | GLM-5.3 FP8 checkpoint ([`zai-org/GLM-5.3`](https://huggingface.co/zai-org/GLM-5.3)), [`moonshotai/Kimi-K3.1-Pro`](https://huggingface.co/moonshotai/Kimi-K3.1-Pro), [`MiniMaxAI/MiniMax-M3-MXFP8`](https://huggingface.co/MiniMaxAI/MiniMax-M3-MXFP8) |
+| Models | [`zai-org/GLM-5.3`](https://huggingface.co/zai-org/GLM-5.3) (FP8 e4m3, 128×128 blocks), [`moonshotai/Kimi-K3.1-Pro`](https://huggingface.co/moonshotai/Kimi-K3.1-Pro), [`MiniMaxAI/MiniMax-M3-MXFP8`](https://huggingface.co/MiniMaxAI/MiniMax-M3-MXFP8) |
 
 ## Endnotes
 
