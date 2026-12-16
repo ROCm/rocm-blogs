@@ -7,12 +7,12 @@ thumbnail: 'octavekv-thumbnail.png'
 tags: "AI/ML, LLM, Performance, Serving, Optimization, Memory"
 category: "Software tools & optimizations"
 target_audience: "AI developers, inference performance engineers and solutions architects who serve large MoE models at long context on AMD Instinct GPUs with vLLM, and want more concurrent users per node without giving up accuracy."
-key_value_propositions: "A 3-bit rotated KV-cache format (Octave KV) in vLLM for AMD Instinct MI355X gives 1.6-2.2x more KV capacity at stock accuracy on GLM-5.3, Kimi-K3.1 and MiniMax-M3, and up to 77% more AgentX throughput in 1P1D disaggregated serving where stock KV runs out. Reproducible with a ROCm/MAD recipe."
+key_value_propositions: "A 3-bit rotated KV-cache format (Octave KV) in vLLM for AMD Instinct MI355X gives 1.6-2.2x more KV capacity on GLM-5.3, Kimi-K3.1 and MiniMax-M3, matching stock accuracy on the benchmarks tested (GSM8K, long-context needle retrieval), and up to 77% more AgentX throughput in 1P1D disaggregated serving where stock KV runs out. Reproducible with a ROCm/MAD recipe."
 language: English
 myst:
     html_meta:
         "author": "Ravi Gupta, Doug Lehr, Miguel Ángel Hidalgo Mora, Tun Jian Tan, Chuan (Richard) Li, Aswin Mathews, Peng Sun, Emad Barsoum"
-        "description lang=en": "Octave KV stores the KV cache as rotated 3-bit codes: 1.6-2.2x more tokens per GPU at stock accuracy and up to 77% more AgentX throughput on MI355X."
+        "description lang=en": "Octave KV stores the KV cache as rotated 3-bit codes: 1.6-2.2x more tokens per GPU, stock accuracy on tested benchmarks, up to 77% more AgentX throughput on MI355X."
         "keywords": "Octave KV, KV cache quantization, 3-bit KV cache, MI355X, AMD Instinct, gfx950, CDNA4, ROCm, vLLM, AITER, disaggregated serving, prefill decode disaggregation, MoRI-IO, decode context parallelism, DCP, MLA, sparse attention, GLM-5.3, Kimi-K3.1, MiniMax-M3, AgentX, long context, LLM inference"
         "vertical": "AI, Systems"
         "amd_category": "Developer Resources"
@@ -51,7 +51,7 @@ SOFTWARE.
 
 In long-context serving, the KV cache, not compute, usually decides how many users a node can hold. Once the decode GPUs' KV pool is full, new requests wait for memory, time to first token climbs into minutes, and throughput falls even though the GPUs have compute to spare.
 
-[Octave KV](https://rocm.blogs.amd.com/software-tools-optimization/octave-kv/README.html) is a native 3-bit KV-cache format for AMD GPUs in vLLM. This post extends it to large sparse-attention MoE models on AMD Instinct™ MI355X GPUs. It stores each token's keys and values as rotated 3-bit codes, so the same HBM holds 1.6× to 2.2× more tokens. On GLM-5.3, Kimi-K3.1 and MiniMax-M3, served disaggregated (one prefill node and one decode node, 1P1D), it matches stock accuracy on the benchmarks we tested:
+[Octave KV](https://rocm.blogs.amd.com/software-tools-optimization/octave-kv/README.html) is a native 3-bit KV-cache format for AMD GPUs in vLLM. This post extends it to large sparse-attention MoE models on AMD Instinct™ MI355X GPUs. It stores each token's KV entry as rotated 3-bit codes, so the same HBM holds 1.6× to 2.2× more tokens. On GLM-5.3, Kimi-K3.1 and MiniMax-M3, served disaggregated (one prefill node and one decode node, 1P1D), it matches stock accuracy on the benchmarks we tested:
 
 - GSM8K (5-shot) within one point of the stock KV cache;
 - a RULER-style magic-number needle test at 100% for both KV formats, at lengths up to 967k tokens for GLM-5.3 and Kimi-K3.1 and up to 508k tokens for MiniMax-M3 ([endnotes 1–3](#endnotes)).
@@ -86,9 +86,9 @@ The [original Octave KV post](https://rocm.blogs.amd.com/software-tools-optimiza
 
 In prefill/decode (P/D) disaggregated serving, a prefill node processes each prompt and transfers its KV cache to a decode node, which then generates tokens. The decode node has to keep the KV of every active request resident.
 
-At 256k tokens per request, a few dozen agentic sessions fill even a 16 GB-per-GPU KV budget many times over. The large MoE models in this post also use most of the HBM for weights.
+The large MoE models in this post use most of the HBM for weights, which leaves limited room for KV. Without DCP, a GLM-5.3 TP8 decode node holds about 2.7M tokens of fp8 KV, roughly ten 256k-token agentic sessions, because the MLA latent is replicated on every tensor-parallel rank.
 
-Decode context parallelism (DCP) helps by sharding each request's KV across the decode GPUs. But once the pool is full, the scheduler can only queue: time to first token (TTFT) grows and throughput falls.
+Decode context parallelism (DCP) helps by sharding each request's KV across the decode GPUs instead of replicating it: DCP8 raises that node to 21.5M tokens. But once the pool is full, the scheduler can only queue: time to first token (TTFT) grows and throughput falls.
 
 Shrinking the bytes per token moves that wall. The question is whether you can do it without hurting accuracy, and without slower kernels eating the gain.
 
@@ -180,7 +180,7 @@ vllm serve /models/GLM-5.3-FP8 --trust-remote-code --language-model-only \
     "kv_connector_extra_config":{"read_mode":false, "proxy_ip":"<router>", ...}}'
 ```
 
-The prefill node uses the same model flags without DCP, with `"kv_role":"kv_producer"` and graphs disabled. The stock arm replaces `octave3_mla` with `fp8_ds_mla`.
+The prefill node uses the same model flags without DCP, with `"kv_role":"kv_producer"` and graphs disabled. The stock arm replaces `octave3_mla` with `fp8_ds_mla`. The MAD entry uses `--max-model-len 524288`; the GLM-5.3 and Kimi-K3.1 measurements in this post used 1048576 to cover the 967k needle test.
 
 The full hardware and software pins are listed under [System Configuration](#system-configuration).
 
@@ -188,11 +188,11 @@ The full hardware and software pins are listed under [System Configuration](#sys
 
 - **AgentX:** the InferenceX `inferencex-agentx-mvp` scenario, replaying the 256k and 512k conformance corpora of multi-turn agentic coding sessions.
   - Each concurrency level runs 900 s after a 300 s cache warmup, with seed 42.
-  - Prefix caching and a cache-aware router are on.
+  - Prefix caching is on. The vllm-router runs in P/D mode; the MAD-launched repeat used its cache-aware prefill policy and agreed with our runs within 2%.
   - Throughput is total tokens per second per GPU, counted over all 16 GPUs.
 - **Accuracy:**
   - GSM8K, 5-shot, as raw completions. This is a parity check, not the model-card score.
-  - A RULER-style needle test: a 7-digit "magic number" hidden in natural-sentence filler at depths 0/50/100%, with the question at the end and the model's thinking mode disabled.
+  - A RULER-style needle test: a 7-digit "magic number" hidden in natural-sentence filler at several depths between 0% and 100% (see the endnotes), with the question at the end and the model's thinking mode disabled.
 
 ## Accuracy: Stock Parity
 
@@ -236,9 +236,9 @@ GLM-5.3 shows it most clearly: at 256k and 64 users, stock falls to 974 tokens/s
 
 ## Where Octave KV Does Not Pay
 
-- **Spare stock KV:** Kimi-K3.1's DCP8 decode node already holds about 21M tokens, so at 512k with 16 users both arms tie. The gain appears only at 32 users.
-- **Low concurrency, short context:** GLM-5.3 and Kimi-K3.1 run 3–5% slower than stock. MiniMax-M3 runs about 10% slower at 32 users, because its Triton decode path is not yet as fast as stock's AITER path.
-- **Prefill-bound regimes:** at a fixed 100k input, one prefill node caps throughput for both arms at about the same level. Octave enlarges the *decode* pool, so it helps when that pool, not prefill, is the bottleneck.
+- **Spare stock KV:** when stock's decode pool still has room, the two arms are within about 1% for GLM-5.3 and Kimi-K3.1 (512k at 16 users). Kimi-K3.1's DCP8 decode node already holds about 21M tokens, so its gain appears only at 32 users.
+- **MiniMax-M3 at lower load:** Octave is about 10% slower at 32 users, because its Triton decode path is not yet as fast as stock's AITER path. It draws level at 64 users and pulls ahead once stock's KV fills at 128 users.
+- **Prefill-bound regimes:** Kimi-K3.1 at 256k with 64 users is limited by the single prefill node for both arms, and they tie. Octave enlarges the *decode* pool, so it helps when that pool, not prefill, is the bottleneck.
 - **GQA models with few KV heads:** MiniMax-M3's four KV heads limit DCP to 2 at TP8. That model runs TP8 → TP8 here.
 
 ## Reproduce It
@@ -277,7 +277,7 @@ In this blog you saw how a 3-bit rotated KV format changes the economics of long
 - **Capacity:** Octave KV gives 2.2× (GLM-5.3), 1.77× (Kimi-K3.1) and 1.57× (MiniMax-M3) more decode-node KV.
 - **Accuracy:** on the benchmarks tested, GSM8K within one point of stock and 100% magic-number needle retrieval for both formats, up to 967k tokens on GLM-5.3 and Kimi-K3.1 and 508k on MiniMax-M3. Other tasks and longer MiniMax-M3 contexts were not evaluated.
 - **Throughput:** up to 77% more AgentX throughput, with 20–55% lower median time to first token in the highlighted results (varying by model), in exactly the regime where stock KV runs out.
-- **Cost:** a few percent where stock still has room. The breakdown above shows where that line falls for each model.
+- **Cost:** within about 1% for GLM-5.3 and Kimi-K3.1 where stock still has room, and up to 10% for MiniMax-M3 at lower load. The breakdown above shows where that line falls for each model.
 
 Next we plan to:
 
@@ -342,11 +342,11 @@ in this post.
 
 ## Endnotes
 
-1. Testing as of December 2026 by AMD on 16 AMD Instinct™ MI355X GPUs (288 GB HBM3E per GPU) across two 8-GPU nodes, running a 1-prefill / 1-decode disaggregated setup (prefill TP8 + EP, decode TP8 + EP + DCP8) with vLLM, AITER and AMD MoRI (MoRIIO). Model tested: GLM-5.3-FP8 with stock `fp8_ds_mla` and Octave `octave3_mla` KV caches. Benchmarks: the full GSM8K set (1,319 questions, 5-shot, strict match), seven runs per KV format; and a RULER-style magic-number needle test at 8K, 98K, 254K, 508K and 967K tokens, depths 0/50/100%, two seeds, identical for both formats. System manufacturers may vary configurations, yielding different results.
+1. Testing as of December 2026 by AMD on 16 AMD Instinct™ MI355X GPUs (288 GB HBM3E per GPU) across two 8-GPU nodes, running a 1-prefill / 1-decode disaggregated setup (prefill TP8 + EP, decode TP8 + EP + DCP8) with vLLM, AITER and AMD MoRI (MoRIIO). Model tested: GLM-5.3-FP8 with stock `fp8_ds_mla` and Octave `octave3_mla` KV caches. Benchmarks: the full GSM8K set (1,319 questions, 5-shot, strict match), seven runs per KV format (four in this 1P1D setup and three on a single 8-GPU node with the same TP8 + DCP8 decode configuration); and a RULER-style magic-number needle test at 8K, 98K, 254K, 508K and 967K tokens, depths 0/50/100%, two seeds, identical for both formats. System manufacturers may vary configurations, yielding different results.
 
 2. Testing as of December 2026 by AMD on 16 AMD Instinct™ MI355X GPUs (288 GB HBM3E per GPU) across two 8-GPU nodes, running a 1-prefill / 1-decode disaggregated setup (prefill TP8 + EP, decode TP8 + EP + DCP8) with vLLM, AITER and AMD MoRI (MoRIIO). Model tested: Kimi-K3.1-Pro with stock `fp8_ds_mla` and Octave `octave3_mla` KV caches. Benchmarks: the full GSM8K set (1,319 questions, 5-shot, strict match), one run per KV format; and a RULER-style magic-number needle test at 8K, 98K, 254K, 508K and 967K tokens, depths 0/50/100%, two seeds. System manufacturers may vary configurations, yielding different results.
 
-3. Testing as of December 2026 by AMD on 16 AMD Instinct™ MI355X GPUs (288 GB HBM3E per GPU) across two 8-GPU nodes, running a 1-prefill / 1-decode disaggregated setup (TP8 + EP on both nodes) with vLLM, AITER and AMD MoRI (MoRIIO). Model tested: MiniMax-M3-MXFP8 with stock `fp8` and Octave `octave_k3v3` KV caches. Benchmarks: the full GSM8K set (1,319 questions, 5-shot, strict match), three runs per KV format; and a RULER-style magic-number needle test from 8K to 508K tokens, depths 0/25/50/75/100% (60 probes per format). System manufacturers may vary configurations, yielding different results.
+3. Testing as of December 2026 by AMD on 16 AMD Instinct™ MI355X GPUs (288 GB HBM3E per GPU) across two 8-GPU nodes, running a 1-prefill / 1-decode disaggregated setup (TP8 + EP on both nodes) with vLLM, AITER and AMD MoRI (MoRIIO). Model tested: MiniMax-M3-MXFP8 with stock `fp8` and Octave `octave_k3v3` KV caches. Benchmarks: the full GSM8K set (1,319 questions, 5-shot, strict match), three runs per KV format across development and final images with the same code; and a RULER-style magic-number needle test from 8K to 508K tokens, depths 0/25/50/75/100% (60 probes per format). System manufacturers may vary configurations, yielding different results.
 
 4. Testing as of December 2026 by AMD on 16 AMD Instinct™ MI355X GPUs (288 GB HBM3E per GPU) across two 8-GPU nodes in the 1-prefill / 1-decode setups of endnotes 1–3. Measurement: decode-node KV-cache capacity in tokens as reported by vLLM at startup, stock against Octave KV, at max-model-len 1048576 (GLM-5.3, Kimi-K3.1) and 524288 (MiniMax-M3). System manufacturers may vary configurations, yielding different results.
 
