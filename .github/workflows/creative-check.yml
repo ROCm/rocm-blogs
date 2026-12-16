@@ -1,0 +1,61 @@
+name: Brand Creative Review Check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled]
+
+jobs:
+  brand-creative-review-check:
+    name: Verify Brand + Creative Review Completion
+    runs-on: [self-hosted, cgy-magikarp]
+    if: contains(github.event.pull_request.labels.*.name, 'Blog Creation')
+
+    steps:
+      - name: Check Brand + Creative Review Checkboxes
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const prBody = context.payload.pull_request.body || '';
+
+            // Find the Brand + Creative Review section (stops at the next --- or ## header)
+            const sectionRegex = /## BRAND \+ CREATIVE REVIEW.*?\s*([\s\S]*?)(?=\n---|\n##\s|$)/;
+            const sectionMatch = prBody.match(sectionRegex);
+
+            if (!sectionMatch) {
+              core.setFailed('❌ Brand + Creative Review section not found in PR body. Please ensure the PR was created using the blog creation workflow.');
+              return;
+            }
+
+            const reviewSection = sectionMatch[1];
+
+            // Find all checkboxes in the Brand + Creative Review section
+            const checkboxRegex = /- \[([ xX])\] \*\*([^*]+)\*\*/g;
+            const checkboxes = [];
+            let match;
+
+            while ((match = checkboxRegex.exec(reviewSection)) !== null) {
+              checkboxes.push({
+                checked: match[1].toLowerCase() === 'x',
+                label: match[2].trim()
+              });
+            }
+
+            if (checkboxes.length === 0) {
+              core.setFailed('❌ No Brand + Creative Review checkboxes found. Please ensure the PR body contains the Brand + Creative Review section with checkboxes.');
+              return;
+            }
+
+            // Check for unchecked items
+            const unchecked = checkboxes.filter(cb => !cb.checked);
+
+            if (unchecked.length > 0) {
+              const uncheckedList = unchecked.map(cb => `  • ${cb.label}`).join('\n');
+              core.setFailed(`❌ Brand + Creative Review incomplete. The following items must be checked before merging:\n\n${uncheckedList}\n\nSubmit through Workfront (Brand + Creative Review Request), post the approval in the ROCm Blogs review Teams chat, then check the items in the PR description. Expect a 3-working-day SLA.`);
+              return;
+            }
+
+            console.log('✅ All Brand + Creative Review checkboxes are complete!');
+            console.log(`Verified ${checkboxes.length} brand + creative review item(s):`);
+            checkboxes.forEach(cb => {
+              console.log(`  ✓ ${cb.label}`);
+            });
