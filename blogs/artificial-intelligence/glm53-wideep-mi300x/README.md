@@ -190,7 +190,7 @@ Note:
 ### Run the Batched-Throughput Recipe
 
 The [appendix](./APPENDIX.md) has every command to build the image, start both nodes, and run the benchmark
-cells, and [`src/recipe_a`](./src/recipe_a) has the Dockerfile, patches, and launch scripts. Start both nodes at
+cells, and [`src/recipe_a`](https://github.com/ROCm/rocm-blogs/tree/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_a) has the Dockerfile, patches, and launch scripts. Start both nodes at
 the same time; a sequential start fails with `DistStoreError`. The appendix also lists the required patches and the key flags.
 
 ## Agentic-Workload Recipe (Recipe B): Disaggregated DP8 + EP8
@@ -222,7 +222,7 @@ Needle-in-a-haystack passed up to 512K tokens on one prefill-decode pair, where 
 640K tokens; longer contexts are untested.
 
 The [appendix](./APPENDIX.md) has the commands to build the agentic-workload recipe, start the prefill node, decode node, and
-router, and run every comparison in this section; the files are in [`src/recipe_b`](./src/recipe_b).
+router, and run every comparison in this section; the files are in [`src/recipe_b`](https://github.com/ROCm/rocm-blogs/tree/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_b).
 
 ### Keep Each Session on One GPU: Session Affinity
 

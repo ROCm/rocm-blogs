@@ -3,7 +3,7 @@
 This appendix reproduces every measurement in the blog
 [One Model, Two Service-Level Objectives: Wide Expert Parallelism for GLM-5.3-FP8 on AMD Instinct MI300X](./README.md).
 Each step is a command you can copy and paste as is. All the files these commands use are in the
-[`src`](./src) folder next to this page.
+[`src`](https://github.com/ROCm/rocm-blogs/tree/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src) folder on GitHub.
 
 ## What You Need
 
@@ -36,7 +36,7 @@ cd rocm-blogs && git sparse-checkout set blogs/artificial-intelligence/glm53-wid
 cd blogs/artificial-intelligence/glm53-wideep-mi300x
 ```
 
-**Both nodes.** Edit the paths, control-plane interface, and node IPs in [`src/env.sh`](./src/env.sh). Use the same
+**Both nodes.** Edit the paths, control-plane interface, and node IPs in [`src/env.sh`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/env.sh). Use the same
 values on both nodes:
 
 ```bash
@@ -74,7 +74,7 @@ breaks the two-node startup, so fix `/etc/hosts` if the check flags it.
 ### Required Patches and PRs
 
 The batched-throughput image applies three fixes on top of vLLM v0.28.0. The patch scripts are in
-[`src/recipe_a`](./src/recipe_a), and the Dockerfile applies them for you:
+[`src/recipe_a`](https://github.com/ROCm/rocm-blogs/tree/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_a), and the Dockerfile applies them for you:
 
 - [vLLM #56073](https://github.com/vllm-project/vllm/pull/56073): passes each rank's own routing tensor to MoRI's
 combine step, which cross-node DP16 + EP16 needs. Merged upstream, but not in v0.28.0.
@@ -93,7 +93,7 @@ change the results.
 ### Build the Batched-Throughput Image
 
 **Both nodes.** Build the batched-throughput image: vLLM v0.28.0 with MoRI `42e895472b08`, ROCm/aiter #4365 and #5563, and
-vLLM #56073. See [`src/recipe_a/Dockerfile`](./src/recipe_a/Dockerfile). The build takes 5 to 15 minutes, mostly to
+vLLM #56073. See [`src/recipe_a/Dockerfile`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_a/Dockerfile). The build takes 5 to 15 minutes, mostly to
 download the base image, and does not need a GPU:
 
 ```bash
@@ -108,7 +108,7 @@ docker run --rm "$IMG_A" cat /app/versions.txt
 
 ### Run the Single-Node Baseline (DP8 + EP8)
 
-**Node 1.** Start DP8 + EP8 on one node. See [`src/recipe_a/serve.sh`](./src/recipe_a/serve.sh). Each start, including
+**Node 1.** Start DP8 + EP8 on one node. See [`src/recipe_a/serve.sh`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_a/serve.sh). Each start, including
 the two-node start below, takes 20 to 30 minutes:
 
 ```bash
@@ -130,7 +130,7 @@ bash src/common/correctness_gate.sh http://127.0.0.1:30000 glm-5-3-fp8
 
 **Node 1.** Run the six DP8 cells from the blog's tables. Each cell sends one warm-up request, then prints its output
 throughput and preemptions; read peak KV-cache use from `vllm:kv_cache_usage_perc` at
-`http://127.0.0.1:30000/metrics` while the cell runs. See [`src/recipe_a/bench.sh`](./src/recipe_a/bench.sh). The
+`http://127.0.0.1:30000/metrics` while the cell runs. See [`src/recipe_a/bench.sh`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_a/bench.sh). The
 32k/8k cells take 25 to 40 minutes each, and the 96k/32k cells up to 3 hours each:
 
 ```bash
@@ -146,7 +146,7 @@ docker rm -f glm53-recipe-a
 
 ### Run the Batched-Throughput Recipe (DP16 + EP16 on Two Nodes)
 
-The flags that matter most in [`src/recipe_a/serve.sh`](./src/recipe_a/serve.sh):
+The flags that matter most in [`src/recipe_a/serve.sh`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_a/serve.sh):
 
 | Setting | Why |
 | --- | --- |
@@ -207,7 +207,7 @@ Comparing each shape's peak: 0.71× at 32k/8k (both at concurrency 512) and 1.02
 at concurrency 256 against 2,574 tok/s without at 512).
 
 **Node 1.** Build the prompt files once. See
-[`src/recipe_a/build_text_prompts.py`](./src/recipe_a/build_text_prompts.py):
+[`src/recipe_a/build_text_prompts.py`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_a/build_text_prompts.py):
 
 ```bash
 mkdir -p "$RESULTS_DIR/prompts"
@@ -245,7 +245,7 @@ The benchmark log reports draft acceptance under `Speculative Decoding`.
 
 **Both nodes.** Build the agentic-workload image: vLLM v0.27.1 with the WideEP and MoRI-IO fixes, vLLM #55053, the router
 v0.1.15 with the session-affinity patch, the FlyDSL indexer kernel, and the AgentX harness. See
-[`src/recipe_b/Dockerfile`](./src/recipe_b/Dockerfile) and [`src/recipe_b/patches`](./src/recipe_b/patches). The
+[`src/recipe_b/Dockerfile`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_b/Dockerfile) and [`src/recipe_b/patches`](https://github.com/ROCm/rocm-blogs/tree/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_b/patches). The
 build takes about 20 minutes:
 
 ```bash
@@ -261,7 +261,7 @@ docker run --rm "$IMG_B" bash -lc 'grep -E "APPLIED|VLLM_ROUTER_REF" /app/versio
 ### Start the Agentic-Workload Recipe
 
 **Node 1.** Start the prefill engine: DP8 + EP8, KV producer, MTP with 3 draft tokens, FlyDSL on. See
-[`src/recipe_b/serve.sh`](./src/recipe_b/serve.sh). The first start compiles kernels and can take about an hour;
+[`src/recipe_b/serve.sh`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_b/serve.sh). The first start compiles kernels and can take about an hour;
 later starts take about 6 minutes:
 
 ```bash
@@ -274,7 +274,7 @@ bash src/recipe_b/serve.sh prefill
 bash src/recipe_b/serve.sh decode
 ```
 
-**Node 1.** Start the router with session affinity. See [`src/recipe_b/router.sh`](./src/recipe_b/router.sh):
+**Node 1.** Start the router with session affinity. See [`src/recipe_b/router.sh`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_b/router.sh):
 
 ```bash
 bash src/recipe_b/router.sh affinity
@@ -292,8 +292,8 @@ bash src/common/correctness_gate.sh http://127.0.0.1:30000 "$MODEL_DIR"
 
 **Node 1.** Replay the SemiAnalysis agentic traces at concurrency 2, 4, and 8 for 900 s each. With setup and warm-up,
 the three runs take about 80 minutes. The first run downloads the dataset. See
-[`src/recipe_b/run_agentx.sh`](./src/recipe_b/run_agentx.sh) and its config
-[`agentx_inferencex_c248_900s.yaml`](./src/recipe_b/agentx_inferencex_c248_900s.yaml):
+[`src/recipe_b/run_agentx.sh`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_b/run_agentx.sh) and its config
+[`agentx_inferencex_c248_900s.yaml`](https://github.com/ROCm/rocm-blogs/blob/release/blogs/artificial-intelligence/glm53-wideep-mi300x/src/recipe_b/agentx_inferencex_c248_900s.yaml):
 
 ```bash
 bash src/recipe_b/run_agentx.sh baseline
