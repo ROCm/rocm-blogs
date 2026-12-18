@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="940" viewBox="0 0 1600 940" font-family="Arial, Helvetica, sans-serif" fill="#1a1a1a">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d7282f"/>
+    </marker>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b8902e"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="940" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="40" y="64" font-size="40" font-weight="bold">Data flow of Ozaki I and Ozaki II</text>
+  <text x="40" y="100" font-size="24" fill="#444">Boxes are buffers in global memory with element type and size. Arrows are kernel launches.</text>
+  <text x="40" y="130" font-size="24" fill="#444">S is the number of mantissa slices per operand (Ozaki I), r the number of CRT moduli (Ozaki II).</text>
+
+  <!-- ===== Ozaki I ===== -->
+  <text x="40" y="176" font-size="30" font-weight="bold" fill="#d7282f">Ozaki I</text>
+
+  <!-- inputs -->
+  <rect x="40" y="208" width="180" height="64" rx="6" fill="#f3f3f3" stroke="#555" stroke-width="2"/>
+  <text x="130" y="236" font-size="24" font-weight="bold" text-anchor="middle">A</text>
+  <text x="130" y="262" font-size="20" text-anchor="middle">M×K FP32</text>
+  <rect x="40" y="296" width="180" height="64" rx="6" fill="#f3f3f3" stroke="#555" stroke-width="2"/>
+  <text x="130" y="324" font-size="24" font-weight="bold" text-anchor="middle">B</text>
+  <text x="130" y="350" font-size="20" text-anchor="middle">N×K FP32</text>
+
+  <!-- split arrows -->
+  <line x1="222" y1="240" x2="334" y2="240" stroke="#d7282f" stroke-width="3" marker-end="url(#arrow-red)"/>
+  <line x1="222" y1="328" x2="334" y2="328" stroke="#d7282f" stroke-width="3" marker-end="url(#arrow-red)"/>
+  <text x="278" y="292" font-size="22" text-anchor="middle" fill="#d7282f">split</text>
+
+  <!-- slice plane stacks -->
+  <g stroke="#555" stroke-width="2" fill="#f3f3f3">
+    <rect x="356" y="192" width="240" height="64" rx="6"/>
+    <rect x="348" y="200" width="240" height="64" rx="6"/>
+    <rect x="340" y="208" width="240" height="64" rx="6"/>
+    <rect x="356" y="280" width="240" height="64" rx="6"/>
+    <rect x="348" y="288" width="240" height="64" rx="6"/>
+    <rect x="340" y="296" width="240" height="64" rx="6"/>
+  </g>
+  <text x="460" y="236" font-size="24" font-weight="bold" text-anchor="middle">A(1) … A(S)</text>
+  <text x="460" y="262" font-size="20" text-anchor="middle">S × M×K, 1 or 2 bytes</text>
+  <text x="460" y="324" font-size="24" font-weight="bold" text-anchor="middle">B(1) … B(S)</text>
+  <text x="460" y="350" font-size="20" text-anchor="middle">S × N×K, 1 or 2 bytes</text>
+
+  <!-- GEMM arrow straight to C -->
+  <line x1="602" y1="284" x2="1294" y2="284" stroke="#d7282f" stroke-width="3" marker-end="url(#arrow-red)"/>
+  <text x="940" y="248" font-size="22" text-anchor="middle" fill="#d7282f">S×S inner GEMMs, or S(S+1)/2 in the triangular form</text>
+  <text x="940" y="318" font-size="20" text-anchor="middle" fill="#444">FP32 accumulate straight into C, no intermediate planes</text>
+
+  <!-- C -->
+  <rect x="1300" y="252" width="180" height="64" rx="6" fill="#f3f3f3" stroke="#555" stroke-width="2"/>
+  <text x="1390" y="280" font-size="24" font-weight="bold" text-anchor="middle">C</text>
+  <text x="1390" y="306" font-size="20" text-anchor="middle">M×N FP32</text>
+  <text x="1390" y="348" font-size="20" text-anchor="middle" fill="#444">then undo the scaling (FP8, FP16)</text>
+
+  <!-- fused kernel bracket -->
+  <path d="M 40 440 L 40 456 L 1480 456 L 1480 440" fill="none" stroke="#d7282f" stroke-width="3" stroke-dasharray="10 8"/>
+  <text x="760" y="492" font-size="22" text-anchor="middle" fill="#d7282f">Fused BF16 kernel: one launch, slices split in LDS, no slice planes in memory</text>
+
+  <!-- ===== Ozaki II ===== -->
+  <text x="40" y="586" font-size="30" font-weight="bold" fill="#b8902e">Ozaki II</text>
+
+  <!-- inputs -->
+  <rect x="40" y="618" width="180" height="64" rx="6" fill="#f3f3f3" stroke="#555" stroke-width="2"/>
+  <text x="130" y="646" font-size="24" font-weight="bold" text-anchor="middle">A</text>
+  <text x="130" y="672" font-size="20" text-anchor="middle">M×K FP32</text>
+  <rect x="40" y="706" width="180" height="64" rx="6" fill="#f3f3f3" stroke="#555" stroke-width="2"/>
+  <text x="130" y="734" font-size="24" font-weight="bold" text-anchor="middle">B</text>
+  <text x="130" y="760" font-size="20" text-anchor="middle">N×K FP32</text>
+
+  <!-- scale and reduce arrows -->
+  <line x1="222" y1="650" x2="334" y2="650" stroke="#b8902e" stroke-width="3" marker-end="url(#arrow-gold)"/>
+  <line x1="222" y1="738" x2="334" y2="738" stroke="#b8902e" stroke-width="3" marker-end="url(#arrow-gold)"/>
+  <text x="278" y="690" font-size="22" text-anchor="middle" fill="#b8902e">scale,</text>
+  <text x="278" y="716" font-size="22" text-anchor="middle" fill="#b8902e">reduce</text>
+
+  <!-- residue plane stacks -->
+  <g stroke="#555" stroke-width="2" fill="#f3f3f3">
+    <rect x="356" y="602" width="240" height="64" rx="6"/>
+    <rect x="348" y="610" width="240" height="64" rx="6"/>
+    <rect x="340" y="618" width="240" height="64" rx="6"/>
+    <rect x="356" y="690" width="240" height="64" rx="6"/>
+    <rect x="348" y="698" width="240" height="64" rx="6"/>
+    <rect x="340" y="706" width="240" height="64" rx="6"/>
+  </g>
+  <text x="460" y="646" font-size="24" font-weight="bold" text-anchor="middle">A residues</text>
+  <text x="460" y="672" font-size="20" text-anchor="middle">r × M×K INT8, 1 byte</text>
+  <text x="460" y="734" font-size="24" font-weight="bold" text-anchor="middle">B residues</text>
+  <text x="460" y="760" font-size="20" text-anchor="middle">r × N×K INT8, 1 byte</text>
+
+  <!-- GEMM arrow to product planes -->
+  <line x1="602" y1="694" x2="854" y2="694" stroke="#b8902e" stroke-width="3" marker-end="url(#arrow-gold)"/>
+  <text x="720" y="658" font-size="22" text-anchor="middle" fill="#b8902e">r INT8 inner GEMMs</text>
+  <text x="720" y="728" font-size="20" text-anchor="middle" fill="#444">exact INT32 accumulate</text>
+
+  <!-- product plane stack -->
+  <g stroke="#555" stroke-width="2" fill="#f3f3f3">
+    <rect x="876" y="646" width="240" height="64" rx="6"/>
+    <rect x="868" y="654" width="240" height="64" rx="6"/>
+    <rect x="860" y="662" width="240" height="64" rx="6"/>
+  </g>
+  <text x="980" y="690" font-size="24" font-weight="bold" text-anchor="middle">C residues</text>
+  <text x="980" y="716" font-size="20" text-anchor="middle">r × M×N INT32, 4 bytes</text>
+  <text x="980" y="806" font-size="20" text-anchor="middle" fill="#444">4r bytes per output element</text>
+
+  <!-- Garner arrow -->
+  <line x1="1122" y1="694" x2="1294" y2="694" stroke="#b8902e" stroke-width="3" marker-end="url(#arrow-gold)"/>
+  <text x="1199" y="658" font-size="22" text-anchor="middle" fill="#b8902e">Garner (CRT)</text>
+  <text x="1199" y="728" font-size="20" text-anchor="middle" fill="#444">exact integer result,</text>
+  <text x="1199" y="754" font-size="20" text-anchor="middle" fill="#444">then undo the scaling</text>
+
+  <!-- C -->
+  <rect x="1300" y="662" width="180" height="64" rx="6" fill="#f3f3f3" stroke="#555" stroke-width="2"/>
+  <text x="1390" y="690" font-size="24" font-weight="bold" text-anchor="middle">C</text>
+  <text x="1390" y="716" font-size="20" text-anchor="middle">M×N FP32</text>
+
+  <!-- footer -->
+  <line x1="40" y1="868" x2="1480" y2="868" stroke="#cccccc" stroke-width="2"/>
+  <text x="40" y="904" font-size="22" fill="#444">Ozaki I reads each slice plane up to S times into one FP32 C. Ozaki II reads each residue plane once and writes r INT32 planes.</text>
+</svg>

@@ -1,0 +1,6 @@
+# Keep the sample's sources and scripts LF on every checkout, Windows included, so they
+# build and run unchanged when copied to a Linux machine.
+*.sh  text eol=lf
+*.hip text eol=lf
+*.hpp text eol=lf
+*.py  text eol=lf
