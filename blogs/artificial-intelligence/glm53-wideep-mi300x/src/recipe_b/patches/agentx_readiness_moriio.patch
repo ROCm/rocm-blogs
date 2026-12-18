@@ -1,0 +1,27 @@
+--- a/scripts/common/agentic_lib.sh
++++ b/scripts/common/agentic_lib.sh
+@@ -344,9 +344,23 @@
+     local max="${AGENTIC_ROUTER_READY_TIMEOUT:-600}"
+     local waited=0 step=5
+     agentic_log "waiting for endpoint readiness at $base (max ${max}s)"
++    # MoRIIO PD-disagg fix (validation patch): /v1/models 503s ("No prefill
++    # servers available") on the vllm-router even when /v1/chat/completions
++    # routes fine via ZMQ discovery. Accept /v1/models=200 OR a real completion
++    # probe (needs a pinned MODEL). Same probe as wait_ready.sh.
+     while (( waited < max )); do
+         if curl -sf "${base}/v1/models" >/dev/null 2>&1; then
+-            agentic_log "endpoint ready after ${waited}s"; return 0
++            agentic_log "endpoint ready after ${waited}s (/v1/models 200)"; return 0
++        fi
++        if [ -n "${MODEL:-}" ] && [ "${MODEL}" != "auto" ]; then
++            local _code
++            _code=$(curl -s -m "${AGENTIC_READY_PROBE_TIMEOUT:-180}" -o /dev/null -w '%{http_code}' \
++                -X POST "${base}/v1/chat/completions" -H 'Content-Type: application/json' \
++                -d "{\"model\":\"${MODEL}\",\"messages\":[{\"role\":\"user\",\"content\":\"The capital of France is\"}],\"max_tokens\":8,\"temperature\":0}" \
++                2>/dev/null)
++            if [ "$_code" = "200" ]; then
++                agentic_log "endpoint ready after ${waited}s (chat/completions probe 200)"; return 0
++            fi
+         fi
+         sleep "$step"; waited=$((waited + step))
+     done

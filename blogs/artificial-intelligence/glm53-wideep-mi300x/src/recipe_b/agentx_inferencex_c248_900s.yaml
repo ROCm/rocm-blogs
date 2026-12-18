@@ -1,0 +1,18 @@
+# AgentX suite config for the Recipe B results: the real SemiAnalysis InferenceX traces
+# (inferencex_256k preset), concurrency 2, 4 and 8, 900 s per point (submission-valid window).
+serving:
+  model: auto
+  max_model_len: 0          # MAX_MODEL_LEN=131072 from run_agentx.sh wins
+  port: auto                # AGENTIC_PORT (router, 30000) wins
+  server_metrics: auto      # AGENTIC_SERVER_METRICS (prefill engine) wins
+
+run:
+  concurrency: [2, 4, 8]
+  duration: 900
+  scenario: inferencex-agentx-mvp
+
+workloads:
+  - name: inferencex_preset
+    preset: inferencex_256k
+    concurrency: [2, 4, 8]
+    duration: 900
