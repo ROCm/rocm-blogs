@@ -86,7 +86,7 @@ Before running any workload, confirm your system meets the following requirement
 **Software:**
 
 - **OS:** Ubuntu 22.04 LTS or later (recommended).
-- **ROCm:** [PLACEHOLDER: ROCm version, e.g., ROCm 6.4] — install via the [ROCm Quick Start Guide](https://rocm.docs.amd.com/en/latest/deploy/linux/quick_start.html).
+- **ROCm:** ROCm 10.2 — install via the [ROCm Quick Start Guide](https://rocm.docs.amd.com/en/latest/deploy/linux/quick_start.html).
 - **Docker:** Docker Engine with AMD GPU passthrough configured. Verify your installation:
 
   ```bash
@@ -351,8 +351,8 @@ The accuracy run must meet the 99% threshold relative to the reference score. Th
 AMD submitted multi-node results for **GPT-OSS 120B** at cluster scale using AMD Instinct MI355X GPUs. The topology used was as follows:
 
 - **Cluster:** 9 nodes × 8 AMD Instinct MI355X GPUs = **72 total GPUs**
-- **Interconnect:** [PLACEHOLDER: InfiniBand / Ethernet spec]
-- **MPI / launcher:** [PLACEHOLDER: mpirun / torchrun / custom launcher]
+- **Interconnect:** InfiniBand / Ethernet spec
+- **MPI / launcher:** mpirun / torchrun / custom launcher
 
 #### Step 1: Prepare the Docker Container - GPT-OSS-120B Multi-Node
 
