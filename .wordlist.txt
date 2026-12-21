@@ -661,6 +661,13 @@ subtask
 workstream
 workstream's
 KernelForge
+KernelForge's
+kernelforge
+Implementer's
+backend's
+heredocs
+SNR
+KEEPs
 hyperparameter
 Hyperparameters
 hyperparameters
