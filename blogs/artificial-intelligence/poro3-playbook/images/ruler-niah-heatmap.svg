@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="766" height="388" viewBox="0 0 766 388" role="img">
+<defs>
+<pattern id="na" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="7" height="7" fill="#f2f2f2"/>
+<line x1="0" y1="0" x2="0" y2="7" stroke="#9a9a9a" stroke-width="1.2"/>
+</pattern>
+</defs>
+<rect width="766" height="388" fill="#ffffff"/>
+<text x="490.0" y="16.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" fill="#1a1a1a" font-weight="bold" text-anchor="middle" dominant-baseline="central">Context length</text>
+<text x="282.0" y="44.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">4k</text>
+<text x="386.0" y="44.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">16k</text>
+<text x="490.0" y="44.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">64k</text>
+<text x="594.0" y="44.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">128k</text>
+<text x="698.0" y="44.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">256k</text>
+<text x="220.0" y="79.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="end" dominant-baseline="central">Base (Qwen3.5-35B-A3B-Base)</text>
+<rect x="230.0" y="58.0" width="101" height="39" fill="#209b51" rx="3"/>
+<text x="280.5" y="79.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.997</text>
+<rect x="334.0" y="58.0" width="101" height="39" fill="#289f52" rx="3"/>
+<text x="384.5" y="79.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.993</text>
+<rect x="438.0" y="58.0" width="101" height="39" fill="#269e52" rx="3"/>
+<text x="488.5" y="79.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.994</text>
+<rect x="542.0" y="58.0" width="101" height="39" fill="#269e52" rx="3"/>
+<text x="592.5" y="79.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.994</text>
+<rect x="646.0" y="58.0" width="101" height="39" fill="#50b157" rx="3"/>
+<text x="696.5" y="79.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.974</text>
+<text x="220.0" y="121.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="end" dominant-baseline="central">CPT 223B</text>
+<rect x="230.0" y="100.0" width="101" height="39" fill="#209b51" rx="3"/>
+<text x="280.5" y="121.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.997</text>
+<rect x="334.0" y="100.0" width="101" height="39" fill="#fda467" rx="3"/>
+<text x="384.5" y="121.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">.682</text>
+<rect x="438.0" y="100.0" width="101" height="39" fill="url(#na)" rx="3"/>
+<rect x="542.0" y="100.0" width="101" height="39" fill="url(#na)" rx="3"/>
+<rect x="646.0" y="100.0" width="101" height="39" fill="url(#na)" rx="3"/>
+<text x="220.0" y="163.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="end" dominant-baseline="central">CPT merge</text>
+<rect x="230.0" y="142.0" width="101" height="39" fill="#1a9850" rx="3"/>
+<text x="280.5" y="163.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">1.000</text>
+<rect x="334.0" y="142.0" width="101" height="39" fill="#8ecd60" rx="3"/>
+<text x="384.5" y="163.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">.944</text>
+<rect x="438.0" y="142.0" width="101" height="39" fill="#fc9960" rx="3"/>
+<text x="488.5" y="163.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">.663</text>
+<rect x="542.0" y="142.0" width="101" height="39" fill="url(#na)" rx="3"/>
+<rect x="646.0" y="142.0" width="101" height="39" fill="url(#na)" rx="3"/>
+<text x="220.0" y="205.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="end" dominant-baseline="central">Stage 1 (64k)</text>
+<rect x="230.0" y="184.0" width="101" height="39" fill="#209b51" rx="3"/>
+<text x="280.5" y="205.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.997</text>
+<rect x="334.0" y="184.0" width="101" height="39" fill="#289f52" rx="3"/>
+<text x="384.5" y="205.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.993</text>
+<rect x="438.0" y="184.0" width="101" height="39" fill="#64ba5a" rx="3"/>
+<text x="488.5" y="205.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">.964</text>
+<rect x="542.0" y="184.0" width="101" height="39" fill="#fed383" rx="3"/>
+<text x="592.5" y="205.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">.762</text>
+<rect x="646.0" y="184.0" width="101" height="39" fill="#da382b" rx="3"/>
+<text x="696.5" y="205.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.512</text>
+<text x="220.0" y="247.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="end" dominant-baseline="central">Stage 2 (128k)</text>
+<rect x="230.0" y="226.0" width="101" height="39" fill="#1c9950" rx="3"/>
+<text x="280.5" y="247.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.999</text>
+<rect x="334.0" y="226.0" width="101" height="39" fill="#2ba052" rx="3"/>
+<text x="384.5" y="247.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.992</text>
+<rect x="438.0" y="226.0" width="101" height="39" fill="#41aa55" rx="3"/>
+<text x="488.5" y="247.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.981</text>
+<rect x="542.0" y="226.0" width="101" height="39" fill="#acdb70" rx="3"/>
+<text x="592.5" y="247.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">.921</text>
+<rect x="646.0" y="226.0" width="101" height="39" fill="#fc935c" rx="3"/>
+<text x="696.5" y="247.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">.652</text>
+<text x="220.0" y="289.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="end" dominant-baseline="central">Stage 3 (256k)</text>
+<rect x="230.0" y="268.0" width="101" height="39" fill="#1e9a51" rx="3"/>
+<text x="280.5" y="289.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.998</text>
+<rect x="334.0" y="268.0" width="101" height="39" fill="#2ba052" rx="3"/>
+<text x="384.5" y="289.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.992</text>
+<rect x="438.0" y="268.0" width="101" height="39" fill="#45ac56" rx="3"/>
+<text x="488.5" y="289.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle" dominant-baseline="central">.979</text>
+<rect x="542.0" y="268.0" width="101" height="39" fill="#9dd467" rx="3"/>
+<text x="592.5" y="289.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">.933</text>
+<rect x="646.0" y="268.0" width="101" height="39" fill="#d1ec86" rx="3"/>
+<text x="696.5" y="289.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="middle" dominant-baseline="central">.891</text>
+<defs><linearGradient id="bar" x1="0" x2="1"><stop offset="0.0000" stop-color="#d73027"/><stop offset="0.0250" stop-color="#da382b"/><stop offset="0.0500" stop-color="#dd4030"/><stop offset="0.0750" stop-color="#e14834"/><stop offset="0.1000" stop-color="#e45139"/><stop offset="0.1250" stop-color="#e7593d"/><stop offset="0.1500" stop-color="#ea6141"/><stop offset="0.1750" stop-color="#ee6946"/><stop offset="0.2000" stop-color="#f1714a"/><stop offset="0.2250" stop-color="#f4794f"/><stop offset="0.2500" stop-color="#f78253"/><stop offset="0.2750" stop-color="#fb8a57"/><stop offset="0.3000" stop-color="#fc915c"/><stop offset="0.3250" stop-color="#fc9960"/><stop offset="0.3500" stop-color="#fca064"/><stop offset="0.3750" stop-color="#fda769"/><stop offset="0.4000" stop-color="#fdaf6d"/><stop offset="0.4250" stop-color="#fdb672"/><stop offset="0.4500" stop-color="#fdbd76"/><stop offset="0.4750" stop-color="#fdc47a"/><stop offset="0.5000" stop-color="#fecc7f"/><stop offset="0.5250" stop-color="#fed383"/><stop offset="0.5500" stop-color="#feda88"/><stop offset="0.5750" stop-color="#fde08b"/><stop offset="0.6000" stop-color="#fae28b"/><stop offset="0.6250" stop-color="#f7e38b"/><stop offset="0.6500" stop-color="#f4e48b"/><stop offset="0.6750" stop-color="#f0e68b"/><stop offset="0.7000" stop-color="#ede78b"/><stop offset="0.7250" stop-color="#e7e98b"/><stop offset="0.7500" stop-color="#dfec8b"/><stop offset="0.7750" stop-color="#d6ee89"/><stop offset="0.8000" stop-color="#c6e780"/><stop offset="0.8250" stop-color="#b6e076"/><stop offset="0.8500" stop-color="#a7d96d"/><stop offset="0.8750" stop-color="#97d264"/><stop offset="0.9000" stop-color="#81c85e"/><stop offset="0.9250" stop-color="#67bc5a"/><stop offset="0.9500" stop-color="#4eb057"/><stop offset="0.9750" stop-color="#34a453"/><stop offset="1.0000" stop-color="#1a9850"/></linearGradient></defs>
+<rect x="230.0" y="344.0" width="517.0" height="11" fill="url(#bar)" rx="2"/>
+<line x1="230.0" y1="344.0" x2="230.0" y2="359.0" stroke="#1a1a1a" stroke-width="1"/>
+<text x="230.0" y="368.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="start" dominant-baseline="central">.5</text>
+<line x1="747.0" y1="344.0" x2="747.0" y2="359.0" stroke="#1a1a1a" stroke-width="1"/>
+<text x="747.0" y="368.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="end" dominant-baseline="central">1</text>
+</svg>

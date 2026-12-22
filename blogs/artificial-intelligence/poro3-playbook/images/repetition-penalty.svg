@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="796" height="266" viewBox="0 0 796 266" role="img">
+<rect width="796" height="266" fill="#ffffff"/>
+<text x="112.0" y="74.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="end" dominant-baseline="central">AIME25</text>
+<text x="112.0" y="110.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="end" dominant-baseline="central">IFEval</text>
+<text x="112.0" y="146.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="end" dominant-baseline="central">IFBench</text>
+<text x="112.0" y="182.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="normal" text-anchor="end" dominant-baseline="central">GPQA Diamond</text>
+<text x="231.0" y="26.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" fill="#1a1a1a" font-weight="bold" text-anchor="middle" dominant-baseline="central">Cap-hit rate (%)</text>
+<line x1="124.0" y1="48.0" x2="124.0" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="124.0" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">0.0</text>
+<line x1="195.3" y1="48.0" x2="195.3" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="195.3" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">10.0</text>
+<line x1="266.7" y1="48.0" x2="266.7" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="266.7" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">20.0</text>
+<line x1="338.0" y1="48.0" x2="338.0" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="338.0" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">30.0</text>
+<line x1="213.6" y1="74.0" x2="146.2" y2="74.0" stroke="#2b6cb0" stroke-width="1.6" stroke-opacity="0.45"/>
+<path d="M 146.2 74.0 l 6.5 -3.8 l 0 7.6 Z" fill="#2b6cb0" fill-opacity="0.75"/>
+<circle cx="219.6" cy="74.0" r="4.6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.8"/>
+<circle cx="139.7" cy="74.0" r="5" fill="#2b6cb0"/>
+<text x="436.0" y="74.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#555555" font-weight="normal" text-anchor="end" dominant-baseline="central">13.4 → 2.2</text>
+<line x1="192.9" y1="110.0" x2="172.6" y2="110.0" stroke="#2b6cb0" stroke-width="1.6" stroke-opacity="0.45"/>
+<path d="M 172.6 110.0 l 6.5 -3.8 l 0 7.6 Z" fill="#2b6cb0" fill-opacity="0.75"/>
+<circle cx="198.9" cy="110.0" r="4.6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.8"/>
+<circle cx="166.1" cy="110.0" r="5" fill="#2b6cb0"/>
+<text x="436.0" y="110.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#555555" font-weight="normal" text-anchor="end" dominant-baseline="central">10.5 → 5.9</text>
+<line x1="327.0" y1="146.0" x2="280.3" y2="146.0" stroke="#2b6cb0" stroke-width="1.6" stroke-opacity="0.45"/>
+<path d="M 280.3 146.0 l 6.5 -3.8 l 0 7.6 Z" fill="#2b6cb0" fill-opacity="0.75"/>
+<circle cx="333.0" cy="146.0" r="4.6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.8"/>
+<circle cx="273.8" cy="146.0" r="5" fill="#2b6cb0"/>
+<text x="436.0" y="146.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#555555" font-weight="normal" text-anchor="end" dominant-baseline="central">29.3 → 21.0</text>
+<line x1="258.5" y1="182.0" x2="130.5" y2="182.0" stroke="#2b6cb0" stroke-width="1.6" stroke-opacity="0.45"/>
+<path d="M 130.5 182.0 l 6.5 -3.8 l 0 7.6 Z" fill="#2b6cb0" fill-opacity="0.75"/>
+<circle cx="264.5" cy="182.0" r="4.6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.8"/>
+<circle cx="124.0" cy="182.0" r="5" fill="#2b6cb0"/>
+<text x="436.0" y="182.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#555555" font-weight="normal" text-anchor="end" dominant-baseline="central">19.7 → 0.0</text>
+<text x="577.0" y="26.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" fill="#1a1a1a" font-weight="bold" text-anchor="middle" dominant-baseline="central">Benchmark score</text>
+<line x1="470.0" y1="48.0" x2="470.0" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="470.0" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">.250</text>
+<line x1="505.7" y1="48.0" x2="505.7" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="505.7" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">.350</text>
+<line x1="541.3" y1="48.0" x2="541.3" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="541.3" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">.450</text>
+<line x1="577.0" y1="48.0" x2="577.0" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="577.0" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">.550</text>
+<line x1="612.7" y1="48.0" x2="612.7" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="612.7" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">.650</text>
+<line x1="648.3" y1="48.0" x2="648.3" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="648.3" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">.750</text>
+<line x1="684.0" y1="48.0" x2="684.0" y2="200.0" stroke="#ededed" stroke-width="1"/>
+<text x="684.0" y="216.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#555555" font-weight="normal" text-anchor="middle" dominant-baseline="central">.850</text>
+<line x1="526.2" y1="74.0" x2="529.3" y2="74.0" stroke="#2b6cb0" stroke-width="1.6" stroke-opacity="0.45"/>
+<circle cx="532.2" cy="74.0" r="4.6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.8"/>
+<circle cx="522.8" cy="74.0" r="5" fill="#2b6cb0"/>
+<text x="782.0" y="74.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#555555" font-weight="normal" text-anchor="end" dominant-baseline="central">.424 → .398</text>
+<line x1="661.1" y1="110.0" x2="665.1" y2="110.0" stroke="#2b6cb0" stroke-width="1.6" stroke-opacity="0.45"/>
+<path d="M 665.1 110.0 l -6.5 -3.8 l 0 7.6 Z" fill="#2b6cb0" fill-opacity="0.75"/>
+<circle cx="655.1" cy="110.0" r="4.6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.8"/>
+<circle cx="671.6" cy="110.0" r="5" fill="#2b6cb0"/>
+<text x="782.0" y="110.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#555555" font-weight="normal" text-anchor="end" dominant-baseline="central">.769 → .815</text>
+<circle cx="505.7" cy="146.0" r="4.6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.8"/>
+<circle cx="506.8" cy="146.0" r="5" fill="#2b6cb0"/>
+<text x="782.0" y="146.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#555555" font-weight="normal" text-anchor="end" dominant-baseline="central">.350 → .353</text>
+<line x1="482.3" y1="182.0" x2="495.0" y2="182.0" stroke="#2b6cb0" stroke-width="1.6" stroke-opacity="0.45"/>
+<path d="M 495.0 182.0 l -6.5 -3.8 l 0 7.6 Z" fill="#2b6cb0" fill-opacity="0.75"/>
+<circle cx="476.3" cy="182.0" r="4.6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.8"/>
+<circle cx="501.5" cy="182.0" r="5" fill="#2b6cb0"/>
+<text x="782.0" y="182.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#555555" font-weight="normal" text-anchor="end" dominant-baseline="central">.268 → .338</text>
+<circle cx="130.0" cy="246.0" r="4.6" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.8"/>
+<text x="142.0" y="246.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#333333" font-weight="normal" text-anchor="start" dominant-baseline="central">SFT checkpoint</text>
+<circle cx="275.0" cy="246.0" r="5" fill="#2b6cb0"/>
+<text x="287.0" y="246.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#333333" font-weight="normal" text-anchor="start" dominant-baseline="central">Step 100 repetition RL</text>
+</svg>
