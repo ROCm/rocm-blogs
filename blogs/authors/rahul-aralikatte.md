@@ -1,3 +1,12 @@
+---
+thumbnail: rahul-aralikatte.png
+myst:
+  html_meta:
+    "description lang=en": "Rahul Aralikatte"
+    "keywords": "blog, contributor, blog author"
+    "property=og:locale": "en_US"
+---
+
 <head>
   <meta charset="UTF-8">
   <meta name="description" content="Rahul Aralikatte">
