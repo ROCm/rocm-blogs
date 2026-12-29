@@ -1,0 +1,626 @@
+<style class="nohighlight">
+  #mxfp4-flow {
+    --mx-text: #1d2433;
+    --mx-muted: #5b6577;
+    --mx-panel: #f8f9fc;
+    --mx-card: #ffffff;
+    --mx-same: #eff2f7;
+    --mx-same-pill: #e1e6ee;
+    --mx-changed: #fff0f2;
+    --mx-changed-strong: #d81e44;
+    --mx-weights: #6157d9;
+    --mx-weights-soft: #ecebff;
+    --mx-tokens: #0f8f86;
+    --mx-tokens-soft: #e0f5f2;
+    --mx-ring: #40547c;
+    --mx-focus: #2f6fd0;
+    --mx-border: #b9c2cf;
+    --mx-border-soft: #d9dee7;
+    --mx-changed-border: #e3607c;
+    --mx-shadow: 0 2px 6px rgb(16 24 40 / 10%);
+    container-type: inline-size;
+    width: 100%;
+    max-width: 48rem;
+    margin: 1.5rem auto;
+    color: var(--mx-text);
+    font-family: var(--pst-font-family-base, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+    line-height: 1.4;
+  }
+
+  html[data-mode="dark"] #mxfp4-flow,
+  html[data-theme="dark"] #mxfp4-flow,
+  body[data-mode="dark"] #mxfp4-flow,
+  body[data-theme="dark"] #mxfp4-flow {
+    --mx-text: #e8ebf2;
+    --mx-muted: #aab3c2;
+    --mx-panel: #171c24;
+    --mx-card: #222933;
+    --mx-same: #29313d;
+    --mx-same-pill: #35404f;
+    --mx-changed: #29242b;
+    --mx-changed-strong: #e9476c;
+    --mx-weights: #9b93ff;
+    --mx-weights-soft: #2b2a4d;
+    --mx-tokens: #43cbbd;
+    --mx-tokens-soft: #173d3b;
+    --mx-ring: #8da5d6;
+    --mx-focus: #7fb0ff;
+    --mx-border: #536071;
+    --mx-border-soft: #394351;
+    --mx-changed-border: #d05270;
+    --mx-shadow: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-mode]):not([data-theme]) body:not([data-mode]):not([data-theme]) #mxfp4-flow {
+      --mx-text: #e8ebf2;
+      --mx-muted: #aab3c2;
+      --mx-panel: #171c24;
+      --mx-card: #222933;
+      --mx-same: #29313d;
+      --mx-same-pill: #35404f;
+      --mx-changed: #29242b;
+      --mx-changed-strong: #e9476c;
+      --mx-weights: #9b93ff;
+      --mx-weights-soft: #2b2a4d;
+      --mx-tokens: #43cbbd;
+      --mx-tokens-soft: #173d3b;
+      --mx-ring: #8da5d6;
+      --mx-focus: #7fb0ff;
+      --mx-border: #536071;
+      --mx-border-soft: #394351;
+      --mx-changed-border: #d05270;
+      --mx-shadow: none;
+    }
+  }
+
+  #mxfp4-flow * {
+    box-sizing: border-box;
+  }
+
+  #mxfp4-flow p {
+    margin: 0;
+  }
+
+  #mxfp4-flow input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #mxfp4-flow label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  #mxfp4-flow label:has(input:focus-visible) {
+    outline: 2px solid var(--mx-focus);
+    outline-offset: 3px;
+  }
+
+  #mxfp4-flow .mx-panel {
+    padding: 1rem 1.1rem 1.1rem;
+    border: 1px solid var(--mx-border-soft);
+    border-radius: 12px;
+    background: var(--mx-panel);
+  }
+
+  #mxfp4-flow .mx-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  #mxfp4-flow .mx-title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  #mxfp4-flow .mx-sub {
+    margin-top: 0.15rem;
+    color: var(--mx-muted);
+    font-size: 0.85rem;
+  }
+
+  #mxfp4-flow .mx-pass {
+    display: inline-flex;
+    flex: 0 0 auto;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--mx-same-pill);
+  }
+
+  #mxfp4-flow .mx-pass label {
+    padding: 0.25rem 0.8rem;
+    border-radius: 999px;
+    color: var(--mx-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  #mxfp4-flow .mx-pass label:has(input:checked) {
+    background: var(--mx-card);
+    box-shadow: var(--mx-shadow);
+    color: var(--mx-text);
+  }
+
+  #mxfp4-flow .mx-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.9rem;
+    margin: 0.7rem 0 0.9rem;
+    color: var(--mx-muted);
+    font-size: 0.78rem;
+  }
+
+  #mxfp4-flow .mx-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  #mxfp4-flow .mx-key i {
+    width: 0.95rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--mx-border);
+  }
+
+  #mxfp4-flow .mx-key i.is-changed {
+    background: var(--mx-changed-strong);
+  }
+
+  #mxfp4-flow .mx-key i.is-selected {
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 2px solid var(--mx-ring);
+    border-radius: 3px;
+    background: transparent;
+  }
+
+  #mxfp4-flow .mx-key .mx-hint {
+    margin-left: auto;
+  }
+
+  #mxfp4-flow .mx-pane + .mx-pane {
+    margin-top: 2rem;
+  }
+
+  #mxfp4-flow .mx-lanes {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr) 2.25rem minmax(0, 0.75fr) 2.25rem minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    row-gap: 0.5rem;
+  }
+
+  #mxfp4-flow .mx-col {
+    color: var(--mx-muted);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  #mxfp4-flow .mx-lane {
+    display: none;
+  }
+
+  #mxfp4-flow .mx-node {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.3rem;
+    padding: 0.6rem 0.75rem;
+    border: 1.5px solid var(--mx-border);
+    border-radius: 10px;
+    background: var(--mx-card);
+    transition: transform 140ms ease, border-color 140ms ease;
+  }
+
+  #mxfp4-flow .mx-node.is-changed {
+    border-color: var(--mx-changed-border);
+    background: var(--mx-changed);
+  }
+
+  #mxfp4-flow .mx-node:hover {
+    border-color: var(--mx-ring);
+    transform: translateY(-1px);
+  }
+
+  #mxfp4-flow .mx-node:has(input:checked) {
+    border-color: var(--mx-ring);
+    box-shadow: 0 0 0 1.5px var(--mx-ring);
+  }
+
+  #mxfp4-flow .mx-core {
+    align-items: center;
+    text-align: center;
+  }
+
+  #mxfp4-flow .mx-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  #mxfp4-flow .mx-core .mx-name {
+    font-size: 0.95rem;
+  }
+
+  #mxfp4-flow .mx-route {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  #mxfp4-flow .mx-route::before {
+    width: 0.4rem;
+    height: 0.4rem;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    background: currentColor;
+    content: "";
+  }
+
+  #mxfp4-flow .mx-in-w .mx-route,
+  #mxfp4-flow .mx-out-w .mx-route {
+    color: var(--mx-weights);
+  }
+
+  #mxfp4-flow .mx-in-t .mx-route,
+  #mxfp4-flow .mx-out-t .mx-route {
+    color: var(--mx-tokens);
+  }
+
+  #mxfp4-flow .mx-tag {
+    padding: 0.08rem 0.45rem;
+    border-radius: 999px;
+    background: var(--mx-same-pill);
+    color: var(--mx-muted);
+    font-size: 0.64rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  #mxfp4-flow .is-changed .mx-tag {
+    background: var(--mx-changed-strong);
+    color: #ffffff;
+  }
+
+  #mxfp4-flow .mx-arrow {
+    --mx-arrow: var(--mx-tokens);
+    position: relative;
+  }
+
+  #mxfp4-flow .mx-a-in-w,
+  #mxfp4-flow .mx-a-out-w {
+    --mx-arrow: var(--mx-weights);
+  }
+
+  #mxfp4-flow .mx-arrow::before {
+    position: absolute;
+    top: 50%;
+    right: 0.55rem;
+    left: 0.3rem;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 2px;
+    background: var(--mx-arrow);
+    content: "";
+  }
+
+  #mxfp4-flow .mx-arrow::after {
+    position: absolute;
+    top: 50%;
+    right: 0.25rem;
+    margin-top: -5px;
+    border-top: 5px solid transparent;
+    border-right: 0;
+    border-bottom: 5px solid transparent;
+    border-left: 8px solid var(--mx-arrow);
+    content: "";
+  }
+
+  #mxfp4-flow .mx-col-in { grid-area: 1 / 1; }
+  #mxfp4-flow .mx-col-core { grid-area: 1 / 3; }
+  #mxfp4-flow .mx-col-out { grid-area: 1 / 5; }
+  #mxfp4-flow .mx-in-w { grid-area: 2 / 1; }
+  #mxfp4-flow .mx-in-t { grid-area: 3 / 1; }
+  #mxfp4-flow .mx-a-in-w { grid-area: 2 / 2; }
+  #mxfp4-flow .mx-a-in-t { grid-area: 3 / 2; }
+  #mxfp4-flow .mx-core { grid-area: 2 / 3 / 4 / 4; }
+  #mxfp4-flow .mx-a-out-w { grid-area: 2 / 4; }
+  #mxfp4-flow .mx-a-out-t { grid-area: 3 / 4; }
+  #mxfp4-flow .mx-out-w { grid-area: 2 / 5; }
+  #mxfp4-flow .mx-out-t { grid-area: 3 / 5; }
+  #mxfp4-flow .mx-pane-fwd .mx-a-out-t { grid-area: 2 / 4 / 4 / 5; }
+  #mxfp4-flow .mx-pane-fwd .mx-out-t { grid-area: 2 / 5 / 4 / 6; align-self: center; }
+
+  #mxfp4-flow .mx-details {
+    margin-top: 0.9rem;
+    padding: 0.8rem 0.9rem 0.9rem;
+    border: 1px solid var(--mx-border-soft);
+    border-radius: 10px;
+    background: var(--mx-card);
+  }
+
+  #mxfp4-flow .mx-detail + .mx-detail {
+    margin-top: 1.25rem;
+  }
+
+  #mxfp4-flow .mx-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+
+  #mxfp4-flow .mx-detail-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  #mxfp4-flow .mx-detail-via {
+    padding: 0.08rem 0.5rem;
+    border-radius: 999px;
+    background: var(--mx-same);
+    color: var(--mx-muted);
+    font-size: 0.72rem;
+  }
+
+  #mxfp4-flow .mx-compare {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+
+  #mxfp4-flow .mx-side {
+    padding: 0.6rem 0.75rem;
+    border: 1.5px solid var(--mx-border);
+    border-radius: 8px;
+    background: var(--mx-same);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  #mxfp4-flow .mx-side.is-changed {
+    border-color: var(--mx-changed-border);
+    background: var(--mx-changed);
+  }
+
+  #mxfp4-flow .mx-side-label {
+    display: inline-block;
+    margin-bottom: 0.3rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--mx-same-pill);
+    color: var(--mx-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  #mxfp4-flow .mx-side.is-changed .mx-side-label {
+    background: var(--mx-changed-strong);
+    color: #ffffff;
+  }
+
+  #mxfp4-flow figcaption {
+    margin-top: 0.75rem;
+    font-style: italic;
+  }
+
+  #mxfp4-flow:has(#mx-pass-fwd:checked) .mx-pane-bwd,
+  #mxfp4-flow:has(#mx-pass-bwd:checked) .mx-pane-fwd,
+  #mxfp4-flow:has(input:checked) .mx-detail {
+    display: none;
+  }
+
+  #mxfp4-flow:has(#mx-s-fwd-gather:checked) #mx-d-fwd-gather,
+  #mxfp4-flow:has(#mx-s-fwd-dispatch:checked) #mx-d-fwd-dispatch,
+  #mxfp4-flow:has(#mx-s-fwd-gemm:checked) #mx-d-fwd-gemm,
+  #mxfp4-flow:has(#mx-s-fwd-combine:checked) #mx-d-fwd-combine,
+  #mxfp4-flow:has(#mx-s-bwd-gather:checked) #mx-d-bwd-gather,
+  #mxfp4-flow:has(#mx-s-bwd-send:checked) #mx-d-bwd-send,
+  #mxfp4-flow:has(#mx-s-bwd-gemm:checked) #mx-d-bwd-gemm,
+  #mxfp4-flow:has(#mx-s-bwd-return:checked) #mx-d-bwd-return,
+  #mxfp4-flow:has(#mx-s-bwd-reduce:checked) #mx-d-bwd-reduce {
+    display: block;
+  }
+
+  #mxfp4-flow:has(input:checked) .mx-pane + .mx-pane,
+  #mxfp4-flow:has(input:checked) .mx-detail + .mx-detail {
+    margin-top: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #mxfp4-flow .mx-node {
+      transition: none;
+    }
+
+    #mxfp4-flow .mx-node:hover {
+      transform: none;
+    }
+  }
+
+  @container (max-width: 560px) {
+    #mxfp4-flow .mx-panel {
+      padding: 0.85rem;
+    }
+
+    #mxfp4-flow .mx-key .mx-hint {
+      margin-left: 0;
+    }
+
+    #mxfp4-flow .mx-col {
+      display: none;
+    }
+
+    #mxfp4-flow .mx-lanes {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1.75rem auto 1.75rem auto;
+      column-gap: 0.75rem;
+      row-gap: 0;
+    }
+
+    #mxfp4-flow .mx-in-w { grid-area: 1 / 1; }
+    #mxfp4-flow .mx-in-t { grid-area: 1 / 2; }
+    #mxfp4-flow .mx-a-in-w { grid-area: 2 / 1; }
+    #mxfp4-flow .mx-a-in-t { grid-area: 2 / 2; }
+    #mxfp4-flow .mx-core { grid-area: 3 / 1 / 4 / 3; }
+    #mxfp4-flow .mx-a-out-w { grid-area: 4 / 1; }
+    #mxfp4-flow .mx-a-out-t { grid-area: 4 / 2; }
+    #mxfp4-flow .mx-out-w { grid-area: 5 / 1; }
+    #mxfp4-flow .mx-out-t { grid-area: 5 / 2; }
+    #mxfp4-flow .mx-pane-fwd .mx-a-out-t { grid-area: 4 / 1 / 5 / 3; }
+    #mxfp4-flow .mx-pane-fwd .mx-out-t { grid-area: 5 / 1 / 6 / 3; }
+
+    #mxfp4-flow .mx-arrow::before {
+      top: 0.25rem;
+      right: auto;
+      bottom: 0.55rem;
+      left: 50%;
+      width: 2px;
+      height: auto;
+      margin-top: 0;
+      margin-left: -1px;
+    }
+
+    #mxfp4-flow .mx-arrow::after {
+      top: auto;
+      right: auto;
+      bottom: 0.25rem;
+      left: 50%;
+      margin-top: 0;
+      margin-left: -5px;
+      border-top: 8px solid var(--mx-arrow);
+      border-right: 5px solid transparent;
+      border-bottom: 0;
+      border-left: 5px solid transparent;
+    }
+
+    #mxfp4-flow .mx-compare {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<figure id="mxfp4-flow" aria-label="One MoE layer in a training step: what MXFP4 changes">
+  <div class="mx-panel">
+    <div class="mx-head">
+      <div>
+        <p class="mx-title">What MXFP4 changes in one MoE layer</p>
+        <p class="mx-sub">Expert weights and token rows meet at the expert GEMMs.</p>
+      </div>
+      <div class="mx-pass" role="radiogroup" aria-label="Training pass">
+        <label><input type="radio" name="mx-pass" id="mx-pass-fwd" checked>Forward</label>
+        <label><input type="radio" name="mx-pass" id="mx-pass-bwd">Backward</label>
+      </div>
+    </div>
+    <p class="mx-key">
+      <span><i class="is-changed" aria-hidden="true"></i>Changed by MXFP4</span>
+      <span><i aria-hidden="true"></i>Same in both</span>
+      <span><i class="is-selected" aria-hidden="true"></i>Selected stage</span>
+      <span class="mx-hint">Select a stage to compare.</span>
+    </p>
+
+    <section class="mx-pane mx-pane-fwd" aria-label="Forward pass">
+      <div class="mx-lanes" role="radiogroup" aria-label="Forward-pass stages">
+        <span class="mx-col mx-col-in" aria-hidden="true">Inputs</span>
+        <span class="mx-col mx-col-core" aria-hidden="true">Compute</span>
+        <span class="mx-col mx-col-out" aria-hidden="true">Outputs</span>
+        <label class="mx-node is-changed mx-in-w"><input type="radio" name="mx-fwd" id="mx-s-fwd-gather" checked><span class="mx-route">Expert weights</span><span class="mx-name">Gather weights</span><span class="mx-tag">Changed by MXFP4</span></label>
+        <span class="mx-arrow mx-a-in-w" aria-hidden="true"></span>
+        <label class="mx-node mx-in-t"><input type="radio" name="mx-fwd" id="mx-s-fwd-dispatch"><span class="mx-route">Token rows</span><span class="mx-name">Dispatch tokens</span><span class="mx-tag">Same in both</span></label>
+        <span class="mx-arrow mx-a-in-t" aria-hidden="true"></span>
+        <label class="mx-node is-changed mx-core"><input type="radio" name="mx-fwd" id="mx-s-fwd-gemm"><span class="mx-name">Expert GEMMs</span><span class="mx-tag">Changed by MXFP4</span></label>
+        <span class="mx-arrow mx-a-out-t" aria-hidden="true"></span>
+        <label class="mx-node mx-out-t"><input type="radio" name="mx-fwd" id="mx-s-fwd-combine"><span class="mx-route">Token rows</span><span class="mx-name">Combine outputs</span><span class="mx-tag">Same in both</span></label>
+      </div>
+      <div class="mx-details">
+        <div class="mx-detail" id="mx-d-fwd-gather">
+          <p class="mx-detail-head"><span class="mx-detail-name">Gather weights</span><span class="mx-detail-via">FSDP all-gather across nodes</span></p>
+          <div class="mx-compare">
+            <div class="mx-side"><span class="mx-side-label">BF16 baseline</span><p>All-gather each GPU's BF16 shard of the expert weights.</p></div>
+            <div class="mx-side is-changed"><span class="mx-side-label">MXFP4</span><p>Quantize each shard to MXFP4, then all-gather the packed values and their scales.</p></div>
+          </div>
+        </div>
+        <div class="mx-detail" id="mx-d-fwd-dispatch">
+          <p class="mx-detail-head"><span class="mx-detail-name">Dispatch tokens</span><span class="mx-detail-via">DeepEP, within each node</span></p>
+          <div class="mx-side"><span class="mx-side-label">Same in both</span><p>DeepEP sends each token's BF16 activations to the GPUs that hold its selected experts.</p></div>
+        </div>
+        <div class="mx-detail" id="mx-d-fwd-gemm">
+          <p class="mx-detail-head"><span class="mx-detail-name">Expert GEMMs</span><span class="mx-detail-via">Grouped GEMMs on each expert GPU</span></p>
+          <div class="mx-compare">
+            <div class="mx-side"><span class="mx-side-label">BF16 baseline</span><p>Run BF16 grouped expert GEMMs.</p></div>
+            <div class="mx-side is-changed"><span class="mx-side-label">MXFP4</span><p>Quantize the received activations, then run JAX-AITER's MXFP4 grouped GEMMs.</p></div>
+          </div>
+        </div>
+        <div class="mx-detail" id="mx-d-fwd-combine">
+          <p class="mx-detail-head"><span class="mx-detail-name">Combine outputs</span><span class="mx-detail-via">DeepEP, within each node</span></p>
+          <div class="mx-side"><span class="mx-side-label">Same in both</span><p>DeepEP returns the BF16 expert outputs to each token's GPU and adds them up.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-pane mx-pane-bwd" aria-label="Backward pass">
+      <div class="mx-lanes" role="radiogroup" aria-label="Backward-pass stages">
+        <span class="mx-col mx-col-in" aria-hidden="true">Inputs</span>
+        <span class="mx-col mx-col-core" aria-hidden="true">Compute</span>
+        <span class="mx-col mx-col-out" aria-hidden="true">Outputs</span>
+        <label class="mx-node is-changed mx-in-w"><input type="radio" name="mx-bwd" id="mx-s-bwd-gather" checked><span class="mx-route">Expert weights</span><span class="mx-name">Gather weights again</span><span class="mx-tag">Changed by MXFP4</span></label>
+        <span class="mx-arrow mx-a-in-w" aria-hidden="true"></span>
+        <label class="mx-node mx-in-t"><input type="radio" name="mx-bwd" id="mx-s-bwd-send"><span class="mx-route">Token gradients</span><span class="mx-name">Send output gradients</span><span class="mx-tag">Same in both</span></label>
+        <span class="mx-arrow mx-a-in-t" aria-hidden="true"></span>
+        <label class="mx-node is-changed mx-core"><input type="radio" name="mx-bwd" id="mx-s-bwd-gemm"><span class="mx-name">Gradient GEMMs</span><span class="mx-tag">Changed by MXFP4</span></label>
+        <span class="mx-arrow mx-a-out-w" aria-hidden="true"></span>
+        <label class="mx-node mx-out-w"><input type="radio" name="mx-bwd" id="mx-s-bwd-reduce"><span class="mx-route">Weight gradients</span><span class="mx-name">Reduce-scatter</span><span class="mx-tag">Same in both</span></label>
+        <span class="mx-arrow mx-a-out-t" aria-hidden="true"></span>
+        <label class="mx-node mx-out-t"><input type="radio" name="mx-bwd" id="mx-s-bwd-return"><span class="mx-route">Token gradients</span><span class="mx-name">Return input gradients</span><span class="mx-tag">Same in both</span></label>
+      </div>
+      <div class="mx-details">
+        <div class="mx-detail" id="mx-d-bwd-gather">
+          <p class="mx-detail-head"><span class="mx-detail-name">Gather weights again</span><span class="mx-detail-via">FSDP all-gather for the recomputed forward pass</span></p>
+          <div class="mx-compare">
+            <div class="mx-side"><span class="mx-side-label">BF16 baseline</span><p>All-gather the BF16 shards again.</p></div>
+            <div class="mx-side is-changed"><span class="mx-side-label">MXFP4</span><p>Quantize the shards again and all-gather the MXFP4 copies that recomputation and the input gradients need.</p></div>
+          </div>
+        </div>
+        <div class="mx-detail" id="mx-d-bwd-send">
+          <p class="mx-detail-head"><span class="mx-detail-name">Send output gradients</span><span class="mx-detail-via">DeepEP, within each node</span></p>
+          <div class="mx-side"><span class="mx-side-label">Same in both</span><p>DeepEP sends each token's BF16 output gradient to the GPUs that hold its selected experts.</p></div>
+        </div>
+        <div class="mx-detail" id="mx-d-bwd-gemm">
+          <p class="mx-detail-head"><span class="mx-detail-name">Gradient GEMMs</span><span class="mx-detail-via">Input- and weight-gradient GEMMs</span></p>
+          <div class="mx-compare">
+            <div class="mx-side"><span class="mx-side-label">BF16 baseline</span><p>Compute the input and weight gradients with BF16 grouped GEMMs.</p></div>
+            <div class="mx-side is-changed"><span class="mx-side-label">MXFP4</span><p>JAX-AITER computes input gradients from quantized output gradients and gathered MXFP4 weights. It computes weight gradients from quantized activations and quantized output gradients.</p></div>
+          </div>
+        </div>
+        <div class="mx-detail" id="mx-d-bwd-reduce">
+          <p class="mx-detail-head"><span class="mx-detail-name">Reduce-scatter weight gradients</span><span class="mx-detail-via">FSDP reduce-scatter across nodes</span></p>
+          <div class="mx-side"><span class="mx-side-label">Same in both</span><p>A BF16 reduce-scatter sums each expert's weight gradients across nodes and leaves each GPU its shard.</p></div>
+        </div>
+        <div class="mx-detail" id="mx-d-bwd-return">
+          <p class="mx-detail-head"><span class="mx-detail-name">Return input gradients</span><span class="mx-detail-via">DeepEP, within each node</span></p>
+          <div class="mx-side"><span class="mx-side-label">Same in both</span><p>DeepEP returns each BF16 input gradient to its token's GPU.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <figcaption>Figure 1. The BF16 and MXFP4 paths through one MoE layer in the main comparisons. The router, the shared expert, and attention stay in BF16 in both.</figcaption>
+</figure>
